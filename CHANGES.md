@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.2.0
+
+- Works with game patch 12.1.7 and the EXBoss, ExwindCore and ExwindTools updates released up to December 3. The patch no longer shows as "out of date".
+- Fixed trash cooldown timers not appearing inside dungeons while this patch was enabled.
+- Fixed boss countdowns and center-screen alerts that could fail to appear in dungeons and raids while this patch was enabled.
+- Voice alerts, fonts and timer bars are left exactly as EXBoss sets them. The patch now only fills in text that EXBoss does not already show in English, and uses EXBoss's own English wording everywhere else.
+- Boss ability names on the Boss page and on timers show in English.
+- The patch no longer changes the language setting of EXBoss or Exwind; whatever you picked there stays.
+- Turning the patch off in its settings now fully disables it after a reload.
+- The Latin font for the settings windows is now an option (off by default) under Options > AddOns > EX English Patch.
+- Mythic+ damage numbers in the spell info window are converted correctly (for example 150M instead of a wrong value).
+
 ## v1.1.8
 
 - Works with the EXBoss and ExwindCore updates released on September 15.

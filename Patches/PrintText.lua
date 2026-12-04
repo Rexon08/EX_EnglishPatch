@@ -1,59 +1,29 @@
 ---@diagnostic disable: undefined-global
--- ExBoss and ExwindCore print entry/status notices via their own chat
--- facades with raw source literals (locale-store patching can't reach them).
--- Wrapping the facades translates only addon-owned output; global print() is
--- untouched. ExBoss.Print.Say and ExwindTools:Print are independent (Say
--- prints directly, never delegating to Print), so a message is wrapped once.
+-- ExBoss.Print.Say is EXBoss's chat facade. Most callers pass L[...] text
+-- (English via upstream enUS + our fill-only merge), but several forward
+-- raw upstream strings — BossConfig:SetExtraValue failure reasons, voice
+-- import/export status lines, TargetAlert messages — that no locale store
+-- covers. Translate only those (non-ASCII, non-secret); global print() is
+-- untouched.
+--
+-- ExwindTools:Print is deliberately not wrapped any more: every upstream
+-- caller passes L[...] text, and its `msg, ...` string.format path would
+-- break if a translation changed the format specifiers.
 
 local _, ns = ...
 
-local function Translate(text)
-    if type(text) ~= "string" or text == "" then return text end
-    if type(ns.TranslateDisplayText) ~= "function" then return text end
-    local translated = ns.TranslateDisplayText(text)
-    if type(translated) == "string" and translated ~= "" then
-        return translated
-    end
-    return text
+local function RewriteSay(msg)
+    local t = ns.TranslateIfNeeded(msg)
+    if t == nil then return false end
+    return true, t
 end
 
 local function WrapExBossPrint()
-    if ns.IsMarked("PrintText", "ExBoss.Print.Say") then return end
     local printer = _G.ExBoss and _G.ExBoss.Print or nil
-    if type(printer) ~= "table" or type(printer.Say) ~= "function" then return end
-    if printer._eb_orig_Say then return end
-
-    local original = printer.Say
-    printer._eb_orig_Say = original
-    printer.Say = function(msg, ...)
-        return original(Translate(msg), ...)
+    if ns.WrapMethodArgs("PrintText:ExBoss.Print.Say", printer, "Say", RewriteSay) then
+        ns.Log("PrintText: wrapped ExBoss.Print.Say")
     end
-
-    ns.Mark("PrintText", "ExBoss.Print.Say")
-    ns.Log("PrintText: wrapped ExBoss.Print.Say")
-end
-
--- ExwindTools:Print carries status notices that bypass L[...] as raw
--- literals. Translating before the original formats/prints keeps any %s
--- specifiers (pure ASCII, so they survive the substring swap).
-local function WrapExwindToolsPrint()
-    if ns.IsMarked("PrintText", "ExwindTools.Print") then return end
-    local ET = _G.ExwindTools
-    if type(ET) ~= "table" or type(ET.Print) ~= "function" then return end
-    if ET._eb_orig_Print then return end
-
-    local original = ET.Print
-    ET._eb_orig_Print = original
-    ET.Print = function(self, msg, ...)
-        if type(msg) == "string" then msg = Translate(msg) end
-        return original(self, msg, ...)
-    end
-
-    ns.Mark("PrintText", "ExwindTools.Print")
-    ns.Log("PrintText: wrapped ExwindTools:Print")
 end
 
 ns.OnAddonLoaded("exboss", WrapExBossPrint)
-ns.OnAddonLoaded("exwindcore", WrapExwindToolsPrint)
 ns.OnPlayerLogin(WrapExBossPrint)
-ns.OnPlayerLogin(WrapExwindToolsPrint)

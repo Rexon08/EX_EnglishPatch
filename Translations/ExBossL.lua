@@ -1,1149 +1,263 @@
 ---@diagnostic disable: undefined-global
--- Additive enUS entries for ExBoss.Locale.
+-- EXBoss-domain (ExBoss.L) gap-fillers. Upstream's EXBOSS-Locale/enUS.lua
+-- is the primary English source; rows here exist only where it has no key.
+-- The domain does NOT chain to ExwindLocale: a key only counts as covered
+-- when EXBOSS-Locale/enUS.lua (or a page file's own NewLocale("enUS")
+-- block) defines it. Keys are real UTF-8 zh; values must keep every
+-- format token (%s %d %.1f |cff…|r \n) of the key.
+--
+-- 2026-12-04 (upstream v26.12.3): 882 rows that upstream enUS already
+-- covers (662 identical, 220 reworded — mostly old Grid-width wordings)
+-- and 44 rows whose keys upstream no longer uses were removed.
 
 local _, ns = ...
 
+-- Merged fill-only into ExBoss.Locale._stores.enUS. Currently empty:
+-- upstream's enUS covers every L[...] key EXBoss/EXBossData read.
 ns.Translations.ExBossL = {
-    -- Gap-fillers atop ExBoss's enUS file. Keys are real UTF-8 zh.
-    ["首页"]         = "Home",
-    ["语音/配置"]    = "Voice / Config",
-    ["其他语音"]     = "Other Voice",
-    ["副本"]         = "Dungeons",
-    ["小怪CD"]       = "Trash CD",
-    ["设置"]         = "Settings",
-    ["导入导出"]     = "Import / Export",
-    ["时间轴"]       = "Timeline",
-    ["更新日志"]     = "Changelog",
-    ["关闭编辑模式"] = "Disable Edit Mode",
-    ["开启编辑模式"] = "Enable Edit Mode",
-
-    -- Import / Export page
-    ["设置页全部设置"]                    = "All Settings",
-    ["导入设置页全部设置（立即应用）"]    = "Import All Settings (apply now)",
-    ["导入作者名（留空则使用配置名）"]    = "Author (leave blank to use config name)",
-
-    -- File-load constants and late-built layouts.
-    ["副本(首领)"] = "Dungeons (Boss)",
-    ["提前5秒"] = "5 sec early",
-    ["姓名版"] = "Nameplate",
-    ["圆环"] = "Ring",
-    ["竖条"] = "Bun Bar",
-    ["施法检测"] = "Cast Detection",
-    ["其他方案"] = "Other Scheme",
-    ["预设配置"] = "Preset Config",
-    ["首次施放时间：%s"] = "First cast: %s",
-    ["CD时间：%s"] = "Cooldown: %s",
-    ["开启暴雪中央文字预警（注意：如果关闭会导致语音不工作）"]
-        = "Enable Blizzard center-screen alerts (voice may stop if disabled)",
-    ["施法进度条"] = "Cast Progress Bar",
-
-    -- BunBar / TimerBar / CastProgressBar shared labels
-    ["显示名称"]     = "Show Name",
-    ["时间文本"]     = "Time Text",
-    ["背景设置"]     = "Background",
-    ["移动方向"]     = "Move Direction",
-    ["提示图标"]     = "Alert Icons",
-    ["显示提示图标"] = "Show Alert Icons",
-    ["提示图标锚点"] = "Alert Icon Anchor",
-    ["左右排列"]     = "Horizontal",
-    ["上下排列"]     = "Vertical",
-
-    -- CastProgressBar settings
-    ["施法进度条设置"] = "Cast Progress Bar Settings",
-    ["与中央圆环使用相同触发逻辑，额外显示一根施法/引导进度条。"]
-        = "Adds a cast/channel progress bar that shares trigger logic with the central ring.",
-    ["与中央圆环同源的施法/引导进度条。"]
-        = "Cast/channel progress bar sharing the central ring source.",
-    ["左到右填满"]     = "Fill Left-to-Right",
-    ["右到左填满"]     = "Fill Right-to-Left",
-    ["测试施法检测"]   = "Test Cast Detection",
-
-    -- BossPage / GlobalSettings extras
-    ["BOSS施法时显示读条"] = "Show Cast Bar on Boss Cast",
-    ["未知首领 "]          = "Unknown Boss ",
-
-    -- Conditions rule editor
-    ["倒数文字"] = "Countdown Text",
-    ["播放音效"] = "Play Sound",
-
-    -- PrivateAura page
-    ["对象列表"]                       = "Object List",
-    ["请选择左侧一个私人光环对象"]     = "Select a private aura object on the left.",
-    ["当前对象没有私人光环法术。"]     = "No private aura spells for the current object.",
-    ["团本首领：%d  |  大米副本：%d"]  = "Raid Bosses: %d  |  M+ Dungeons: %d",
-
-    -- MDT page / route presets
-    ["路线套装"]                       = "Route Preset",
-    ["导入MDT"]                        = "Import MDT",
-    ["当前进度：未获取"]               = "Current Progress: Not Available",
-    ["已切换路线套装：%s"]             = "Switched route preset: %s",
-    ["已导入MDT路线：%s"]              = "Imported MDT route: %s",
-    ["已选择路线套装：%s（尚未导入）"] = "Selected route preset: %s (not yet imported)",
-
-    -- ImportExport page summary
-    ["设置页配置："] = "Settings Page Config: ",
-
-    -- VoicePackPage missing-deps message
-    ["语音/配置页面依赖 ExwindTools.UI，当前未就绪。请确认 ExwindCore 已正确加载后重开面板。"]
-        = "The Voice/Config page depends on ExwindTools.UI, which is not ready. Confirm ExwindCore loaded correctly and reopen the panel.",
-
-    -- VoicePackPage v26.9.13 "Author config manager" card: upstream's enUS
-    -- desc wraps to 3 lines in a 2-line card and runs into the dropdown.
-    ["这里只管理 Author。输入新名称后可复制为独立配置；User 覆盖始终绑定 Author。"]
-        = "Author profiles only. A new name copies one; User overrides bind to Author.",
-
-    -- SpellPage row reset button
-    ["重置"] = "Reset",
-
-    -- TrashCDPage custom-event labels (12.0.5 upstream)
-    ["触发类型"]         = "Trigger Type",
-    ["事件分类"]         = "Event Type",
-    ["自定义事件"]       = "Custom Event",
-    ["自定义小怪事件"]   = "Custom Mob Event",
-    ["自定义小怪事件。"] = "Custom mob event.",
-    ["首次施法开始"]     = "First Cast Start",
-    ["施法开始"]         = "Cast Start",
-    ["首次引导开始"]     = "First Channel Start",
-    ["引导开始"]         = "Channel Start",
-    ["小怪提示"]         = "Mob Alert",
-
-    -- Edit Mode panel section titles
-    ["进入战斗提示"] = "Combat Enter Alert",
-    ["离开战斗提示"] = "Combat Leave Alert",
-
-    -- Page-local T(...) calls captured before locale force; also feed
-    -- DisplayText for file-local layout constants from EXBoss load.
-    ["%s易伤阶段"] = "%s vulnerability",
-    ["易伤阶段"] = "Vulnerability",
-    ["易伤阶段(%s)"] = "Vulnerability (%s)",
-    ["准备易伤"] = "Prepare vulnerability",
-    ["易伤结束"] = "Vulnerability ended",
-
-    -- Batch Edit page
-    ["中央文本"] = "Center Text",
-    ["计时条改名"] = "Rename Timer Bar",
-    ["中央警告语音"] = "Central Warning Voice",
-    ["施法开始语音"] = "Cast Start Voice",
-    ["提前5秒语音"] = "5-Second Voice",
-    ["BOSS施法时显示圆环"] = "Show ring on boss casts",
-    ["颜色覆盖"] = "Color Override",
-    ["禁用"] = "Disable",
-    ["全部大秘境BOSS"] = "All Mythic+ Bosses",
-    ["全部团本BOSS"] = "All Raid Bosses",
-    ["全部BOSS"] = "All Bosses",
-    ["全部事件"] = "All Events",
-    ["仅当前已启用"] = "Currently Enabled Only",
-    ["仅当前已禁用"] = "Currently Disabled Only",
-    ["批量修改"] = "Batch Edit",
-    ["这里用于真实批量启用/禁用事件功能。第一版先覆盖普通事件的常用开关，并直接写入 override。"]
-        = "This page performs real batch enable/disable changes for event features. The first version covers common toggles for normal events and writes directly into overrides.",
-    ["选择作用的BOSS"] = "Choose Boss Scope",
-    ["作用范围"] = "Scope",
-    ["选择哪些事件"] = "Choose Events",
-    ["目标筛选"] = "Target Filter",
-    ["选择要做什么改动"] = "Choose Change",
-    ["批量动作"] = "Batch Actions",
-    ["选择禁用启用"] = "Choose Enable / Disable",
-    ["操作"] = "Operation",
-    ["生成预览"] = "Generate Preview",
-    ["确认应用"] = "Apply",
-    ["这是物理修改，不是额外叠一层运行时规则。应用后会真实写入事件 override，并在必要时重启当前 encounter。"]
-        = "These are physical config changes, not extra runtime rules. Applying them writes directly into event overrides and restarts the current encounter when needed.",
-    ["当前预览"] = "Current Preview",
-    ["请先选择范围与动作，然后点击生成预览。"] =
-        "Choose a scope and actions first, then click Generate Preview.",
-    ["副本 "] = "Dungeon ",
-    ["首领 "] = "Boss ",
-    ["已应用批量修改。"] = "Batch changes applied.",
-    ["命中事件数量"] = "Matched Events",
-    ["动作数量"] = "Action Count",
-    ["请至少选择一条批量动作。"] = "Select at least one batch action.",
-    ["本次动作"] = "Actions",
-    ["当前范围没有命中任何事件。"] = "No events matched the current scope.",
-    ["预览前20条事件"] = "First 20 Matched Events",
-    ["其余省略，共%d条。"] = "Omitted the rest, %d total.",
-
-    -- Private Aura Monitor page
-    ["私人光环监控"] = "Private Aura Monitor",
-    ["启用私人光环监控"] = "Enable Private Aura Monitor",
-    ["进入编辑模式"] = "Enter Edit Mode",
-    ["图标外观"] = "Icon Appearance",
-    ["图标大小"] = "Icon Size",
-    ["图标间距"] = "Icon Spacing",
-    ["排列方向"] = "Growth Direction",
-    ["向右"] = "Right",
-    ["向左"] = "Left",
-    ["向上"] = "Up",
-    ["向下"] = "Down",
-    ["显示边框"] = "Show Border",
-    ["边框缩放"] = "Border Scale",
-    ["倒计时"] = "Countdown",
-    ["显示冷却圈"] = "Show Cooldown Ring",
-    ["显示数字倒计时"] = "Show Numeric Countdown",
-    ["位置"] = "Position",
-    ["水平位置 (X)"] = "Horizontal Position (X)",
-    ["垂直位置 (Y)"] = "Vertical Position (Y)",
-    ["锚点"] = "Anchor Point",
-    ["屏幕中央"] = "Screen Center",
-    ["左上角"] = "Top Left",
-    ["上方中央"] = "Top Center",
-    ["右上角"] = "Top Right",
-    ["左侧中央"] = "Middle Left",
-    ["右侧中央"] = "Middle Right",
-    ["左下角"] = "Bottom Left",
-    ["下方中央"] = "Bottom Center",
-    ["右下角"] = "Bottom Right",
-
-    -- Route-collection labels (currently disabled in source).
-    ["硬玩复仇"] = "Hardplay Vengeance",
-    ["硬玩复仇 · 艾杰斯亚学院"] = "Hardplay Vengeance · Algeth'ar Academy",
-    ["硬玩复仇 · 执政团之座"] = "Hardplay Vengeance · Seat of the Triumvirate",
-    ["硬玩复仇 · 迈萨拉洞窟"] = "Hardplay Vengeance · Maisara Caverns",
-    ["硬玩复仇 · 萨隆矿坑"] = "Hardplay Vengeance · Pit of Saron",
-    ["硬玩复仇 · 节点希纳斯"] = "Hardplay Vengeance · Nexus-Point Xenas",
-    ["硬玩复仇 · 通天峰"] = "Hardplay Vengeance · Skyreach",
-    ["硬玩复仇 · 风行者之塔"] = "Hardplay Vengeance · Windrunner Spire",
-    ["硬玩复仇 · 魔导师平台"] = "Hardplay Vengeance · Magisters' Terrace",
-    ["SHUN · 艾杰斯亚学院"] = "SHUN · Algeth'ar Academy",
-    ["SHUN · 执政团之座"] = "SHUN · Seat of the Triumvirate",
-    ["SHUN · 节点希纳斯"] = "SHUN · Nexus-Point Xenas",
-    ["SHUN · 萨隆矿坑"] = "SHUN · Pit of Saron",
-    ["SHUN · 迈萨拉洞窟"] = "SHUN · Maisara Caverns",
-    ["SHUN · 通天峰"] = "SHUN · Skyreach",
-    ["SHUN · 风行者之塔"] = "SHUN · Windrunner Spire",
-    ["SHUN · 魔导师平台"] = "SHUN · Magisters' Terrace",
-
-    -- BossPage trigger rows: TTS option in voice-source dropdown + per-row label
-    ["TTS文本"] = "TTS Text",
-    ["TTS语音"] = "TTS Voice",
-
-    -- HomePage credits: special-help, localization, English-translation panels
-    ["特别协助"]                                       = "Special Assistance",
-    ["感谢在开发验证与实战反馈中提供直接协助的朋友。"] = "Thanks to friends who helped directly with development testing and feedback.",
-    ["英文本地化翻译"]                                 = "English Localization",
-    ["英文本地化翻译与翻译插件协助。"]                 = "English localization and translation plugin assistance.",
-    ["本地化翻译插件协助"]                             = "Localization Plugin Assistance",
-
-    -- ImportExport page: preset-pack snippet export
-    ["导出字符串"]                                                  = "Export String",
-    ["预设插件片段"]                                                = "Preset Pack Snippet",
-    ["导出预设插件片段"]                                            = "Export Preset Pack Snippet",
-    ["预设插件片段已生成"]                                          = "Preset pack snippet generated.",
-    ["把内容粘贴到模板插件的 Config/PresetPayload.lua 后即可打包。"] = "Paste the contents into the template addon's Config/PresetPayload.lua, then package it.",
-
-    -- 2026-05-15 upstream sync (v26.5.15.0857)
-    --
-    -- GlobalSettingsPage: new Nameplate Icon Strata dropdown — Blizzard
-    -- frame-strata values plus a label. "对话" already covered upstream.
-    ["姓名版图标层级"] = "Nameplate Icon Strata",
-    ["背景"] = "Background",
-    ["低"] = "Low",
-    ["中"] = "Medium",
-    ["高"] = "High",
-    ["全屏"] = "Fullscreen",
-    ["全屏对话"] = "Fullscreen Dialog",
-    ["提示"] = "Tooltip",
-
-    -- BossPage: PrivateAura detail line gains a Voice Category field
-    ["语音分类"] = "Voice Category",
-
-    -- ImportExportPage: split Author-Lua export into "Built-in Author Lua"
-    -- (in-addon preset slot) and "Author Plugin Lua" (separate plugin).
-    ["内置作者Lua"]                          = "Built-in Author Lua",
-    ["内置作者Lua已生成"]                    = "Built-in Author Lua generated.",
-    ["导出内置作者Lua"]                      = "Export Built-in Author Lua",
-    ["作者插件Lua"]                          = "Author Plugin Lua",
-    ["作者插件Lua已生成"]                    = "Author Plugin Lua generated.",
-    ["导出作者插件Lua"]                      = "Export Author Plugin Lua",
-    ["请先勾选一个Boss槽位"]                 = "Select a boss slot first.",
-    ["作者Lua导出一次只能勾选一个Boss槽位"] = "Author Lua export only supports one boss slot at a time.",
-    ["作者Lua导出不包含小怪CD"]              = "Author Lua export does not include Trash CD.",
-    ["作者Lua导出不包含设置页外观"]          = "Author Lua export does not include the settings-page appearance.",
-    ["作者插件Lua不包含小怪CD"]              = "Author Plugin Lua does not include Trash CD.",
-    ["作者插件Lua不包含设置页外观"]          = "Author Plugin Lua does not include the settings-page appearance.",
-    ["把内容直接粘贴到对应作者文件："]       = "Paste the contents directly into the matching author file:",
-    ["把内容直接粘贴到模板插件槽位文件："]   = "Paste the contents directly into the template addon's slot file:",
-
-    -- TargetAlert prototype page (TOC entry currently commented out, but
-    -- the L[] refs still resolve through the proxy if the page is loaded).
-    ["开启"]                                                      = "Enabled",
-    ["法术列表"]                                                  = "Spell List",
-    ["原型阶段先放 1 个法术，后续扩到 15-20 个。"]                = "Prototype phase ships 1 spell; will expand to 15-20.",
-    ["这一版只是原型页，用来确认布局、字段和交互方向。"]          = "This version is a prototype page for confirming layout, fields, and interaction direction.",
-    ["点击左侧法术后，可在此查看详情。"]                          = "Click a spell on the left to view its details here.",
-    ["未填写，触发时使用逻辑层传入文案"]                          = "Empty — the logic layer supplies the text when triggered.",
-    ["预计目标角色：治疗 / 输出"]                                 = "Target roles: Healer / DPS",
-    ["通道"]                                                      = "Channel",
-    ["中央中号"]                                                  = "Center Medium",
-    ["中央大字"]                                                  = "Center Large",
-    ["图标"]                                                      = "Icon",
-    ["中央文字：%s"]                                              = "Center Text: %s",
-    ["中央文字覆盖：%s"]                                          = "Center Text Override: %s",
-    ["施法开始语音：%s"]                                          = "Cast Start Voice: %s",
-    ["圆环：%s"]                                                  = "Ring: %s",
-    ["计时条：%s"]                                                = "Timer Bar: %s",
-    ["图标：%s"]                                                  = "Icon: %s",
-
-    -- ── Backfill from upstream EXBoss/Locale/enUS.lua (v26.4.25).
-    -- Upstream removed enUS.lua/zhCN.lua/DynamicTextMap.lua entirely in
-    -- v26.5.16 (mid-localization rework). These are the canonical English
-    -- strings they previously shipped; without this block, ~460 UI strings
-    -- regress to Chinese on stock 12.0.5 + v26.5.17.0431 install.
-    ["  |  团本已过滤: %d"] = "  |  Raid filtered: %d",
-    ["  |  未匹配BOSS事件: %d"] = "  |  Unmatched boss events: %d",
-    ["  |  最近错误: "] = "  |  Last error: ",
-    ["  |  作用域: %s[InstanceID:%d]"] = "  |  Scope: %s[InstanceID:%d]",
-    [" (%d 条事件)"] = " (%d events)",
-    [" 方案"] = " Profile",
-    [" 未就绪"] = " not ready",
-    ["、"] = ", ",
-    ["："] = ": ",
-    ["（实测）"] = " (measured)",
-    ["（预估）"] = " (estimated)",
-    ["[文本]5秒倒数"] = "[Text] 5-Second Countdown",
-    ["[文本]文字公告(大)"] = "[Text] Text Announcement (Large)",
-    ["[文本]文字公告(中)"] = "[Text] Text Announcement (Medium)",
-    ["【%s】"] = "[%s]",
-    ["/exb  打开/关闭    |    /exb edit  编辑模式    |    /exb debug  调试"] = "/exb  open/close    |    /exb edit  edit mode    |    /exb debug  debug",
-    ["%.1f 秒"] = "%.1f sec",
-    ["%d 标签"] = "%d labels",
-    ["%d 次"] = "%d times",
-    ["%s  |  技能:%d  |  3分钟节点:%d"] = "%s  |  Skills: %d  |  3m markers: %d",
-    ["|cff33ee77已复制规则|r"] = "|cff33ee77Rule copied.|r",
-    ["|cff33ee77已新增规则|r"] = "|cff33ee77Rule added.|r",
-    ["|cffff8888已删除规则|r"] = "|cffff8888Rule deleted.|r",
-    ["● 当前使用中"] = "● Active",
-    ["12.0大秘境"] = "12.0 Mythic+",
-    ["12.0团本"] = "12.0 Raid",
-    ["4个固定颜色方案 + 1个自定义方案 + 最多3个额外方案。Boss技能页可直接选择方案或自定义颜色。"] = "4 fixed color schemes + 1 custom scheme + up to 3 extra schemes. The boss page can pick a scheme directly or use a custom color.",
-    ["5秒线粗细"] = "5s Line Width",
-    ["5秒线颜色"] = "5s Line Color",
-    ["6 槽位作者方案已接入，副本页会按当前职责自动写入对应方案。"] = "All 6 author-profile slots are active. The boss page will write the matching profile automatically based on your current role.",
-    ["按 6 个职责槽位选择作者方案；副本页会按当前职责自动写入对应的团本 / 大米方案。"] = "Choose author profiles for 6 role slots. The boss page will automatically write the matching raid / Mythic+ profile for your current role.",
-    ["按钮"] = "button",
-    ["按首领查看固定轴技能在前 3 分钟内的出现节点，便于快速校对时间轴节奏。"] = "Inspect fixed-timeline skill markers for each boss within the first 3 minutes to verify timing flow quickly.",
-    ["版本"] = "Version",
-    ["版权说明"] = "Copyright",
-    ["包含"] = "Included",
-    ["保存备注"] = "Save Note",
-    ["暴雪时间轴模式启用5秒倒数"] = "Enable 5-second countdown in Blizzard timeline mode",
-    ["暴雪轴"] = "Blizzard Timeline",
-    ["备注"] = "Note",
-    ["备注："] = "Note: ",
-    ["备注：%s"] = "Note: %s",
-    ["备注：无"] = "Note: none",
-    ["备注（可选）"] = "Note (Optional)",
-    ["背景线粗细"] = "Background Line Width",
-    ["背景线颜色"] = "Background Line Color",
-    ["本地化翻译"] = "Localization",
-    ["编辑颜色"] = "Edit Color",
-    ["标签目录未加载"] = "Label catalog not loaded",
-    ["标准环"] = "Classic Ring",
-    ["波次 %d   [%d类/%d只]"] = "Pull %d   [%d types / %d units]",
-    ["波次 %d 敌人详情"] = "Pull %d Enemy Details",
-    ["槽位概览"] = "Slot Overview",
-    ["测关"] = "Stop Test",
-    ["测开"] = "Start Test",
-    ["测试倒计时"] = "Test Countdown",
-    ["测试施法(3秒)"] = "Test Cast (3s)",
-    ["测试首领"] = "Test Boss",
-    ["测试引导(3秒)"] = "Test Channel (3s)",
-    ["插件本体（不含 Lib）版权：CC BY-NC-ND 4.0"] = "Addon core (excluding libs) copyright: CC BY-NC-ND 4.0",
-    ["插件作者"] = "Author",
-    ["插件作者: EXWIND"] = "Author: EXWIND",
-    ["查看当前语音注册细节（默认仅显示非团本）：副本 > BOSS名称(数量) + eventID(trigger0/1/2)。"] = "Inspect current voice registration details (non-raid only by default): Dungeon > Boss Name (count) + eventID(trigger0/1/2).",
-    ["查找顺序：PlayerFrame、PartyFrame、CompactPartyFrame、CompactRaidFrame，再递归扫描 UIParent。第三方队伍框架如果没有标准 unit 属性，可能需要单独适配。"] = "Lookup order: PlayerFrame, PartyFrame, CompactPartyFrame, CompactRaidFrame, then recursively scan UIParent. Third-party party frames without standard unit attributes may require dedicated support.",
-    ["场景预览"] = "Scenario Preview",
-    ["持续时间(秒)"] = "Duration (sec)",
-    ["此区域展示所有已导入的作者方案；重命名/删除会作用到整套作者方案。"] = "This area shows all imported author profiles; renaming or deleting affects the whole author profile set.",
-    ["大米方案"] = "Mythic+ Profiles",
-    ["大米配置："] = "Mythic+: ",
-    ["大米坦克"] = "M+ Tank",
-    ["大米治疗"] = "M+ Healer",
-    ["大米DPS"] = "M+ DPS",
-    ["大秘境副本  |  法术数:%d  |  BOSS组:%d  |  小怪法术:%d"] = "Mythic+ Dungeon  |  Spells:%d  |  Boss groups:%d  |  Trash spells:%d",
-    ["大小"] = "Size",
-    ["当前波次打断怪"] = "Current Pull Casters",
-    ["当前波次图片：%s"] = "Current pull image: %s",
-    ["当前波次图片：无"] = "Current pull image: none",
-    ["当前槽位"] = "Current Slot",
-    ["当前法术设置"] = "Current Spell Settings",
-    ["当前副本：%s    路线：%s (%s/%s)    当前波次：%s"] = "Dungeon: %s    Route: %s (%s/%s)    Current Pull: %s",
-    ["当前副本暂无 BOSS 数据"] = "The current dungeon has no boss data.",
-    ["当前进度：%.1f / %.1f (%.1f%%)"] = "Progress: %.1f / %.1f (%.1f%%)",
-    ["当前没有规则。点击“新增规则”后开始编辑。"] = "There are no rules yet. Click \"Add Rule\" to start editing.",
-    ["当前语音包"] = "Current Voice Pack",
-    ["当前语音注册状态"] = "Current Voice Registration State",
-    ["当前职责：%s"] = "Current role: %s",
-    ["当前职责进入大米时自动使用。"] = "Used automatically when your current role enters Mythic+.",
-    ["当前职责进入团本时自动使用。"] = "Used automatically when your current role enters a raid.",
-    ["导出"] = "Export",
-    ["导出内容"] = "Export Content",
-    ["导出失败："] = "Export failed: ",
-    ["导出者："] = "Exporter: ",
-    ["导入"] = "Import",
-    ["导入成功："] = "Import successful: ",
-    ["导入导出模块未加载"] = "Import/Export module not loaded",
-    ["导入导出页未就绪"] = "Import / Export page is not ready.",
-    ["导入内容"] = "Import Content",
-    ["导入失败："] = "Import failed: ",
-    ["导入小怪CD设置（全量覆盖）"] = "Import Trash CD Settings (Overwrite All)",
-    ["倒计时设置"] = "Countdown Settings",
-    ["倒计时数字"] = "Countdown Number",
-    ["倒计时数字字体（%t）"] = "Countdown Number Font (%t)",
-    ["点击上方法术卡片后，可在此查看法术描述。"] = "Click a spell card above to view its description here.",
-    ["点击上方法术卡片后，可在此配置单法术提醒选项。"] = "Click a spell card above to configure its alert options here.",
-    ["点击左侧法术后，可在此查看法术描述。"] = "Click a spell on the left to view its description here.",
-    ["动作设置"] = "Action Settings",
-    ["读取 MDT 路线 / 波次，显示当前波次打断怪。"] = "Read MDT routes / pulls and show current-pull interruptible mobs.",
-    ["读取摘要失败："] = "Failed to read summary: ",
-    ["读条怪"] = "Caster",
-    ["额外方案"] = "Extra Scheme ",
-    ["额外方案（最多3个）"] = "Extra Schemes (up to 3)",
-    ["发光已关闭，启用后再预览。"] = "Glow is disabled. Enable it before previewing.",
-    ["法术 "] = "Spell ",
-    ["法术名称显示次数"] = "Show Spell Cast Count",
-    ["法术选择"] = "Spell List",
-    ["反馈请尽量附上副本、首领、难度、职业职责、错误截图或复现步骤。"] = "When reporting issues, include the dungeon, boss, difficulty, role, error screenshots, or reproduction steps when possible.",
-    ["方案名称"] = "Scheme Name",
-    ["非团本已注册BOSS: %d  |  非团本事件: %d / 全量: %d  |  触发器事件(0/1/2): %d/%d/%d%s"] = "Registered non-raid bosses: %d  |  Non-raid events: %d / Total: %d  |  Trigger events (0/1/2): %d/%d/%d%s",
-    ["复制并自动关闭，或点击"] = "copy to clipboard and close automatically, or click",
-    ["复制规则"] = "Copy Rule",
-    ["副本额外功能"] = "Dungeon Extras",
-    ["副本切换"] = "Dungeon Switch",
-    ["副本首领时间轴、语音提示、团队框架发光与配置方案。"] = "Dungeon boss timelines, voice alerts, party-frame glow, and profile configuration.",
-    ["覆盖常见首领与大秘境语音标签，标准参考实现。"] = "Covers common boss and Mythic+ voice labels as the standard reference implementation.",
-    ["该 Boss 无固定时间轴技能数据"] = "This boss has no fixed timeline spell data.",
-    ["该波次没有符合设置的怪物。"] = "No mobs in this pull match the current settings.",
-    ["该分类无副本数据"] = "No dungeon data in this category.",
-    ["该副本暂无可用路线"] = "This dungeon has no usable route.",
-    ["感谢参与插件制作、翻译、语音与测试的朋友。"] = "Thanks to everyone who helped with development, localization, voice work, and testing.",
-    ["感谢使用 EXBoss。"] = "Thanks for using EXBoss.",
-    ["功能"] = "Function",
-    ["共%d个私人光环法术"] = "%d private aura spells",
-    ["勾选控制每条技能是否在束状条/计时条/屏幕显示，预警秒数可单独调整。留空=使用技能默认值。"] = "Toggle whether each spell is shown on bun bars, timer bars, and screen alerts. Lead seconds can be adjusted per spell. Leave blank to use the spell default.",
-    ["固定方案"] = "Fixed Schemes",
-    ["固定时间轴"] = "Fixed Timeline",
-    ["固定时间轴预览"] = "Fixed Timeline Preview",
-    ["固定时间轴预览页未就绪"] = "Fixed timeline preview page is not ready.",
-    ["固定时间轴总览"] = "Fixed Timeline Overview",
-    ["固定轴/AI轴 IF/THEN 条件触发规则。"] = "IF/THEN trigger rules for fixed and AI timelines.",
-    ["固定轴首领: %d  |  技能总数: %d  |  窗口: %s"] = "Fixed-timeline bosses: %d  |  Total skills: %d  |  Window: %s",
-    ["固定轴首领: 0"] = "Fixed-timeline bosses: 0",
-    ["顾衣衿少女音版本，保留同一套标签结构，便于统一切换。"] = "Guyijin girl-voice edition. Keeps the same label structure for easy switching.",
-    ["顾衣衿御姐音版本，保持标签兼容，适配现有副本方案。"] = "Guyijin mature-voice edition. Keeps label compatibility with existing dungeon profiles.",
-    ["怪物 / 法术"] = "Mobs / Spells",
-    ["关闭暴雪原生计时条"] = "Disable Blizzard native timeline bar",
-    ["归属"] = "Owner",
-    ["规则编辑"] = "Rule Editor",
-    ["规则创建时按 eventID 绑定到 fixed/fixed_ai 计时器；运行时只检查计时器自身条件，不扫描全表。"] = "Rules are bound to fixed/fixed_ai timers by eventID. At runtime only the timer's own conditions are checked; the full table is not scanned.",
-    ["轨道高度"] = "Track Height",
-    ["轨道宽度"] = "Track Width",
-    ["机制方案"] = "Mechanic Scheme",
-    ["计时条所有外观的设置"] = "Settings for all timer bar appearance elements",
-    ["计时条外观、文字、位置。"] = "Timer bar appearance, text, and position.",
-    ["技能"] = "Skill",
-    ["技能 "] = "Skill ",
-    ["技能触发时在屏幕中央显示技能名称（淡入 → 停留 → 淡出）。"] = "When a spell triggers, show its name in the center of the screen (fade in -> hold -> fade out).",
-    ["技能冷却结束后"] = "After spell cooldown ends",
-    ["技能名称"] = "Spell Name",
-    ["技能名称测试文字"] = "Spell name preview",
-    ["技能数"] = "Spells",
-    ["技能显示设置"] = "Spell Display Settings",
-    ["加载中"] = "Loading",
-    ["监控玩家自身的3个私人光环槽位，支持图标大小、位置、倒计时、音效等配置。"] = "Monitor the player's 3 private aura slots with configurable icon size, position, countdown, and sound.",
-    ["减伤方案"] = "Cooldown Scheme",
-    ["简介"] = "Summary",
-    ["解析"] = "Parse",
-    ["解析成功，选择要导入的内容后点击[执行导入]"] = "Parsed. Choose what to import, then click [Run Import].",
-    ["解析失败："] = "Parse failed: ",
-    ["仅计时条"] = "Timer Bar Only",
-    ["仅束状条"] = "Bun Bar Only",
-    ["仅重置计时条/束状条/倒计时/文字公告的外观样式，不删除法术配置。是否继续？"] = "Reset only the appearance of timer bars, bun bars, countdown, and text announcements without deleting spell config. Continue?",
-    ["仅重置外观设置"] = "Reset Appearance Only",
-    ["开发协助"] = "Development Support",
-    ["开启中央文字预警（注意：如果关闭会导致语音不工作）"] = "Enable central text warnings (required for voice to work)",
-    ["可打断读条：%s"] = "Interruptible casts: %s",
-    ["可用上方按钮测试当前样式。"] = "Use the buttons above to test the current style.",
-    ["控制小窗与详情区是否显示打断怪。"] = "Control whether casters are shown in the overlay and detail panel.",
-    ["控制小窗与详情区显示哪些怪物类型。"] = "Control which mob types are shown in the overlay and detail panel.",
-    ["来源NPCID"] = "Source NPCID",
-    ["两者都启用"] = "Enable Both",
-    ["两者都隐藏"] = "Hide Both",
-    ["绫零语音包，使用标准标签结构，兼容默认包配置。"] = "Ayarei voice pack using the standard label structure, compatible with default-pack profiles.",
-    ["路线 %s"] = "Route %s",
-    ["露露緹婭语音包，标签结构与默认包兼容。"] = "Rurutia voice pack with a label structure compatible with the default pack.",
-    ["没有找到可发光的队伍/团队框架。请确认框架已显示。"] = "No party/raid frames were found for glow. Make sure the frames are visible.",
-    ["秒以上的计时条"] = "sec+ timer bars",
-    ["秒隐藏"] = "sec hide",
-    ["名称位置"] = "Name Position",
-    ["模板（|cff00ff00%s|r=技能名  |cffffd100%t|r=倒计时数字）"] = "Template (|cff00ff00%s|r = spell name  |cffffd100%t|r = countdown number)",
-    ["默认持续时间"] = "Default Duration",
-    ["默认发光样式"] = "Default Glow Style",
-    ["你好牛语音包，来源目录为牛师傅，包含标准标签与倒数语音。"] = "Niuniu voice pack from the NiuShifu directory, with standard labels and countdown voice.",
-    ["逆时针填满"] = "Counterclockwise Fill",
-    ["逆时针消退"] = "Counterclockwise Decay",
-    ["排名不分先后，AI 随机排序，将定期重新排序。"] = "Listed in no particular order; AI shuffles the list and it will be resorted periodically.",
-    ["配置方案"] = "Profiles",
-    ["配置名："] = "Config: ",
-    ["配置名称"] = "Config Name",
-    ["批量启用/禁用事件功能，并真实写入 override。"] = "Batch enable/disable event features and write them directly into overrides.",
-    ["屏幕警告"] = "Screen Alert",
-    ["屏幕中央显示圆环进度"] = "Show ring progress at the screen center",
-    ["屏幕中央圆环进度样式、大小、位置。"] = "Center-screen ring progress style, size, and position.",
-    ["其他协助"] = "Other Support",
-    ["其他语音页未就绪"] = "Other voice page is not ready.",
-    ["启用大秘境首领提示"] = "Enable Mythic+ Boss Alerts",
-    ["启用狗跳点名模块"] = "Enable Dog Jump Callout Module",
-    ["启用条件系统"] = "Enable Condition System",
-    ["启用团本首领提示"] = "Enable Raid Boss Alerts",
-    ["启用颜色覆盖"] = "Enable Color Override",
-    ["切换编辑模式预览"] = "Toggle Edit-Mode Preview",
-    ["清除全部设置（包含外观）"] = "Clear All Settings (Including Appearance)",
-    ["请输入新的方案名称。"] = "Enter a new profile name.",
-    ["请先点击[解析]按钮"] = "Click [Parse] first",
-    ["请先粘贴导出字符串"] = "Paste an export string first",
-    ["请选择 MDT 波次。"] = "Please select an MDT pull.",
-    ["请选择配置"] = "Select a profile",
-    ["请选择要删除的方案。"] = "Select a profile to delete.",
-    ["请选择要重命名的方案。"] = "Select a profile to rename.",
-    ["请选择有技能数据的 BOSS"] = "Select a boss that has spell data.",
-    ["请选择左侧首领查看 3 分钟时间轴。"] = "Select a boss on the left to inspect the 3-minute timeline.",
-    ["请至少勾选一项导出内容"] = "Select at least one export item",
-    ["请至少勾选一项导入内容"] = "Select at least one import item",
-    ["全局条显示模式"] = "Global Bar Display Mode",
-    ["全局显示模式与语音输出。"] = "Global display mode and voice output.",
-    ["全局音量"] = "Global Volume",
-    ["全局语音输出"] = "Global Voice Output",
-    ["缺少语音"] = "Missing Voice",
-    ["缺少语音：?"] = "Missing voice: ?",
-    ["缺少语音：%d"] = "Missing voice: %d",
-    ["缺少语音：0"] = "Missing voice: 0",
-    ["确定"] = "Confirm",
-    ["确定清空"] = "Confirm Clear",
-    ["确认删除方案：%s ？"] = "Delete profile: %s?",
-    ["然然语音包，包含标准标签与倒数语音。"] = "Ranran voice pack with standard labels and countdown voice.",
-    ["如果你觉得插件不错，可以小额赞助。"] = "If you like the addon, small donations are welcome.",
-    ["删除规则"] = "Delete Rule",
-    ["删除失败："] = "Delete failed: ",
-    ["上下间距"] = "Vertical Gap",
-    ["设置页"] = "Settings Page",
-    ["设置页 [%s] — 待开发"] = "Settings page [%s] - pending.",
-    ["生效"] = "Effective",
-    ["施法填充方式"] = "Cast Fill Mode",
-    ["时间："] = "Time: ",
-    ["时间轴启用方案"] = "Timeline Display Preset",
-    ["实战只在 encounterID=2066 且事件237附近扫描队友有害光环实例ID，用最近两次目标排除下次候选。预览会显示样例面板并让候选队友框架发光，不写入实战记录。"] = "In live combat this only scans harmful aura instanceIDs near encounterID=2066 and event 237, excluding the last two targets from the next candidate set. Preview shows sample panels and glows candidate party frames without writing combat records.",
-    ["事件 "] = "Event ",
-    ["事件ID"] = "Event ID",
-    -- "Preview" (55 px) overflows the 34-44 px spell-editor grid buttons.
-    ["试听"] = "Play",
-    ["手动"] = "Manual",
-    ["首领列表"] = "Boss List",
-    ["首领战时自动关闭战斗音频预警"] = "Auto-disable Combat Audio Alerts during boss fights",
-    ["首轮>3:00"] = "First loop > 3:00",
-    ["首页（占位）"] = "Home (Stub)",
-    ["输出"] = "DPS",
-    ["输出通道"] = "Output Channel",
-    ["束状条"] = "Bun Bar",
-    ["束状条设置"] = "Bun Bar Settings",
-    ["束状条外观、轨道、位置。"] = "Bun bar appearance, track, and position.",
-    ["刷新"] = "Refresh",
-    ["刷新MDT"] = "Refresh MDT",
-    ["顺时针填满"] = "Clockwise Fill",
-    ["顺时针消退"] = "Clockwise Decay",
-    ["私"] = "Private",
-    ["私人光环"] = "Private Aura",
-    ["私人光环法术"] = "Private Aura Spell",
-    ["坦克"] = "Tank",
-    ["坦克方案"] = "Tank Scheme",
-    ["坦克尖刺"] = "Tank Spike",
-    ["糖糖酱语音包，标签结构与默认包兼容。"] = "Tangtangjiang voice pack with a label structure compatible with the default pack.",
-    ["特定副本/首领的额外辅助模块。"] = "Extra helper modules for specific dungeons and bosses.",
-    ["提前"] = "Early",
-    ["提前(秒)"] = "Lead (sec)",
-    ["提示：当前是什么职责，就自动使用并编辑对应的团本/大米方案。"] = "Tip: your current role determines which raid / Mythic+ profile is used and edited.",
-    ["提示文字模板"] = "Alert Text Template",
-    ["提示文字字体（%s）"] = "Alert Text Font (%s)",
-    ["条件 %02d"] = "Rule %02d",
-    ["条件命名"] = "Rule Name",
-    ["条件系统"] = "Condition System",
-    ["条件系统（固定轴/AI轴）"] = "Condition System (Fixed / AI Timeline)",
-    ["条目 "] = "Item ",
-    ["条增长方式"] = "Bar Fill Mode",
-    ["停用"] = "Disabled",
-    ["停止预览"] = "Stop Preview",
-    ["通用"] = "General",
-    ["通用队伍/团队框架发光样式与预览。"] = "General party/raid frame glow style and preview.",
-    ["通用设置页未就绪"] = "General settings page is not ready.",
-    ["通用颜色方案"] = "General Color Schemes",
-    ["透明度"] = "Opacity",
-    ["图案倒数时间"] = "Icon Countdown Text",
-    ["图标右"] = "Icon Right",
-    ["图标右边"] = "Right of Icon",
-    ["图标左"] = "Icon Left",
-    ["图标左边"] = "Left of Icon",
-    ["团本方案"] = "Raid Profiles",
-    ["团本配置："] = "Raid: ",
-    ["团本配置尚未完工，确认启用？"] = "Raid configuration is not finished yet. Enable it anyway?",
-    ["团本首领战  |  encounterID:%s  |  法术数:%d"] = "Raid Boss  |  encounterID:%s  |  Spells:%d",
-    ["团本坦克"] = "Raid Tank",
-    ["团本语音制定"] = "Raid Voice Design",
-    ["团本治疗"] = "Raid Healer",
-    ["团本DPS"] = "Raid DPS",
-    ["团队框架发光"] = "Party Frame Glow",
-    ["外部(左侧)"] = "Outside (Left)",
-    ["忘忧景久语音包，标签与默认包兼容，可直接替换全局语音。"] = "WYJJ voice pack. Labels are compatible with the default pack and can replace global voice output directly.",
-    ["未检测到 MythicDungeonTools（MDT）"] = "MythicDungeonTools (MDT) not detected.",
-    ["未命名技能"] = "Unnamed Skill",
-    ["未命名配置"] = "Untitled Config",
-    ["未启用"] = "Disabled",
-    ["未选择 MDT 副本"] = "No MDT dungeon selected.",
-    ["未选择法术"] = "No Spell Selected",
-    ["未选择副本"] = "No Dungeon Selected",
-    ["未找到可导入的MDT预设"] = "No importable MDT preset was found.",
-    ["未知副本 "] = "Unknown Dungeon ",
-    ["未知技能 "] = "Unknown Spell ",
-    ["未知来源"] = "Unknown Source",
-    ["未知事件"] = "Unknown Event",
-    ["文本内容"] = "Text Content",
-    ["文本设置"] = "Text Settings",
-    ["文件路径"] = "File Path",
-    ["文字后"] = "After Text",
-    ["文字前"] = "Before Text",
-    ["文字右"] = "Text Right",
-    ["文字左"] = "Text Left",
-    ["无动态头像"] = "No Portrait",
-    ["无可打断怪"] = "No interruptible mobs",
-    ["无数据"] = "No data",
-    ["细环 1"] = "Thin Ring 1",
-    ["细环 2"] = "Thin Ring 2",
-    ["夏一可语音包，保持标准标签兼容，可直接切换使用。"] = "Xiayike voice pack. Keeps standard label compatibility and can be switched in directly.",
-    ["显示"] = "Display",
-    ["显示打断怪"] = "Show Casters",
-    ["显示模式"] = "Display Mode",
-    ["显示小数点"] = "Show Decimal",
-    ["向右增长"] = "Grow Right",
-    ["向左增长"] = "Grow Left",
-    ["小窗已关"] = "Overlay Off",
-    ["小窗已开"] = "Overlay On",
-    ["小怪"] = "Trash",
-    ["小怪内置CD的全局计时条规则。"] = "Global timer-bar rules for built-in trash cooldowns.",
-    ["小怪护盾面板"] = "Trash Shield Panel",
-    ["吸收盾"] = "Absorb Shield",
-    ["小怪CD全局设置"] = "Trash CD Global Settings",
-    ["小怪CD设置"] = "Trash CD Settings",
-    ["小怪CD设置："] = "Trash CD Settings: ",
-    ["小怪CD页未就绪"] = "Trash CD page is not ready.",
-    ["小羊 Yagi 语音包，包含标准标签与倒数语音。"] = "Yagi voice pack with standard labels and countdown voice.",
-    ["新增规则"] = "Add Rule",
-    ["姓名版倒数字体参数"] = "Nameplate Countdown Font Settings",
-    ["姓名版锚点"] = "Nameplate Anchor",
-    ["姓名版图标参数"] = "Nameplate Icon Settings",
-    ["姓名版图标方向"] = "Nameplate Icon Direction",
-    ["姓名版图标预览"] = "Nameplate Icon Preview",
-    ["选择 Boss"] = "Select Boss",
-    ["选择方案"] = "Select Profile",
-    ["选择规则"] = "Select Rule",
-    ["选择语音包"] = "Select Voice Pack",
-    ["延迟"] = "Delay",
-    ["也可以在 Bilibili @绿色歹人 直播间直接询问。"] = "You can also ask directly in the Bilibili @绿色歹人 livestream.",
-    ["已覆盖默认语音标签"] = "All default voice labels are covered",
-    ["已禁用"] = "Disabled",
-    ["已切换 "] = "Switched ",
-    ["已删除："] = "Deleted: ",
-    ["已重命名："] = "Renamed: ",
-    ["已注册BOSS: 0  |  已注册事件: 0"] = "Registered Bosses: 0  |  Registered Events: 0",
-    ["音频输出选项"] = "Audio Output Options",
-    ["音效来源"] = "Sound Source",
-    ["引导填充方式"] = "Channel Fill Mode",
-    ["隐藏"] = "Hide",
-    ["应用失败："] = "Apply failed: ",
-    ["右到左填充"] = "Fill Right to Left",
-    ["右到左消退"] = "Decay Right to Left",
-    ["语音 / 配置"] = "Voice / Config",
-    ["语音包版权归语音包作者所有。每位作者方案不同，如需单独使用请咨询语音包作者。"] = "Voice pack copyright belongs to each voice-pack author. Each author has different usage terms; contact the author if you want to use a pack separately.",
-    ["语音包标签"] = "Voice Pack Label",
-    ["语音包设置页未就绪"] = "Voice pack page is not ready.",
-    ["语音标签"] = "Voice Label",
-    ["语音来源"] = "Voice Source",
-    ["语音设置"] = "Voice Settings",
-    ["语音引擎未就绪，无法读取注册状态。"] = "Voice engine is not ready, registration state cannot be read.",
-    ["语音注册监控"] = "Voice Registration Monitor",
-    ["预警(秒)"] = "Lead (sec)",
-    ["预览当前队伍"] = "Preview Group",
-    ["预览狗跳点名面板"] = "Preview Dog Jump Panel",
-    ["预览已结束。"] = "Preview ended.",
-    ["预览已停止。"] = "Preview stopped.",
-    ["预览中："] = "Preview: ",
-    ["预览自己"] = "Preview Self",
-    ["遇到问题、语音不合适、配置建议都可以反馈。"] = "Report issues, voice concerns, or configuration suggestions here.",
-    ["圆环尺寸"] = "Ring Size",
-    ["圆环进度设置"] = "Ring Progress Settings",
-    ["圆环样式"] = "Ring Style",
-    ["载入设置"] = "Load Settings",
-    ["暂无非团本已注册BOSS"] = "No registered non-raid bosses",
-    ["暂无固定时间轴数据"] = "No fixed timeline data",
-    ["暂无规则"] = "No Rules",
-    ["暂无描述"] = "No description",
-    ["暂无描述。"] = "No description.",
-    ["暂无施法信息"] = "No cast information.",
-    ["暂无时间轴节点"] = "No timeline markers",
-    ["暂无已注册BOSS"] = "No registered bosses yet",
-    ["赞助链接"] = "Support Link",
-    ["粘贴导出字符串"] = "Paste Export String",
-    ["战斗中无法导入MDT路线"] = "Cannot import MDT route during combat.",
-    ["这里配置通用队伍/团队框架发光样式。它只负责框架发光本身，具体机制模块是否使用这套默认样式由模块调用时决定。"] = "Configure the general party/raid frame glow style here. This only controls the frame glow itself; whether a mechanic module uses this default style depends on the module call.",
-    ["这里统一管理 EXBoss 的全局显示模式与语音输出"] = "Manage EXBoss global display modes and voice output here.",
-    ["执行导入"] = "Run Import",
-    ["执政团之座 2号 - 狗跳点名"] = "Seat of the Triumvirate Boss 2 - Dog Jump Callout",
-    ["只对 fixed / fixed_ai 生效。文本可用 {name}、{eventID}、{spellID}。"] = "Only applies to fixed / fixed_ai. Text can use {name}, {eventID}, and {spellID}.",
-    ["只能整体启用或禁用，无法按事件过滤。"] = "This can only be enabled or disabled globally; per-event filtering is not supported.",
-    ["制作名单"] = "Credits",
-    ["治疗"] = "Healer",
-    ["治疗方案"] = "Healer Scheme",
-    ["治疗职责下不提示坦克技能"] = "Hide Tank Boss Alerts for Healers",
-    ["中等尺寸中央提示，供血量转阶段、易伤、站位等功能模块复用。"] = "Medium-size center notices reused by HP phase, vulnerability, positioning, and similar modules.",
-    ["中文配音语音包"] = "Chinese Voice Pack",
-    ["中央倒数文字与字体、位置。"] = "Center countdown text, font, and position.",
-    ["中央警告"] = "Central Warning",
-    ["中央文字公告(中)"] = "[Text] Text Announcement (Medium)",
-    ["中央文字公告样式与位置。"] = "Center text announcement style and position.",
-    ["中央圆环"] = "Center Ring",
-    ["中字提示测试文字"] = "Medium text preview",
-    ["重命名"] = "Rename",
-    ["重命名失败："] = "Rename failed: ",
-    ["重置所有配置（不包含外观）"] = "Reset All Config (Keep Appearance)",
-    ["重置小怪内置CD设置"] = "Reset Trash Built-in CD Settings",
-    ["轴"] = "Mode",
-    ["轴模式"] = "Timeline Mode",
-    ["注册快照为空。"] = "Registration snapshot is empty.",
-    ["自定义方案"] = "Custom Scheme",
-    ["自定义方案名"] = "Custom Scheme Name",
-    ["自定义方案颜色"] = "Custom Scheme Color",
-    ["自定义颜色"] = "Custom Color",
-    ["自动"] = "Auto",
-    ["自动跟随客户端"] = "Follow Client Locale",
-    ["最大条数"] = "Max Rows",
-    ["最近刷新: "] = "Last refresh: ",
-    ["最近刷新: -"] = "Last refresh: -",
-    ["左侧选择语音包，右侧按团本 / 大米配置作者方案。"] = "Select a voice pack on the left, then choose raid / Mythic+ author profiles on the right.",
-    ["左到右填充"] = "Fill Left to Right",
-    ["左到右消退"] = "Decay Left to Right",
-    ["作者方案：%s    槽位：%s"] = "Author Profile: %s    Slots: %s",
-    ["Boss 技能页会直接读取这里的配色方案。现在这页也走 Grid，可拖拽布局；颜色编辑走按钮打开取色器。"] = "The boss spell page reads its color schemes directly from here. This page also uses Grid layout now; drag layout is supported, and color editing opens the color picker.",
-    ["Boss 配置模块未加载"] = "Boss config module not loaded",
-    ["Boss技能页面可选择下列方案；选择“自定义颜色”时使用“自定义方案”。勾选启用的额外方案会出现在技能页下拉。"] = "The boss page can choose from the schemes below. Selecting \"Custom Color\" uses the custom scheme. Enabled extra schemes also appear in the boss-page dropdown.",
-    ["BOSS技能页未就绪"] = "Boss spell page is not ready.",
-    ["DPS职责下不提示坦克技能"] = "Hide Tank Boss Alerts for DPS",
-    ["encounter:%d  |  技能:%d  |  节点:%d"] = "encounter:%d  |  skills:%d  |  markers:%d",
-    ["encounterID:%s  共%d个私人光环法术"] = "encounterID:%s  |  %d private aura spells",
-    ["ExBoss 官方默认语音包"] = "ExBoss official default voice pack",
-    ["EXUI:CreateGlowSettings 不可用，无法渲染发光参数。"] = "EXUI:CreateGlowSettings is unavailable, so glow settings cannot be rendered.",
-    ["ExwindGrid 不可用，无法渲染设置区。"] = "ExwindGrid is unavailable and the settings area cannot be rendered.",
-    ["ExwindGrid 不可用，无法渲染私人光环设置。"] = "ExwindGrid is unavailable and private aura settings cannot be rendered.",
-    ["Kele 语音包，标签兼容默认方案，可直接用于副本配置。"] = "Kele voice pack. Label-compatible with the default pack and usable directly in dungeon profiles.",
-    ["MDT 不可用"] = "MDT unavailable",
-    ["MDT 当前路线不可用（未选择路线）"] = "Current MDT route is unavailable (no route selected).",
-    ["MDT 导入接口不可用"] = "MDT import API is unavailable.",
-    ["MDT 数据库不可用"] = "MDT database is unavailable.",
-    ["MDT波次"] = "MDT Pulls",
-    ["MDT副本#%s"] = "MDT Dungeon #%s",
-    ["MDT路线模块"] = "MDT Route Module",
-    ["MDT页未就绪"] = "MDT page is not ready.",
-    ["PartyFrameGlow 模块未加载。"] = "PartyFrameGlow module not loaded.",
-    ["X偏移"] = "X Offset",
-    ["Y偏移"] = "Y Offset",
-
-    -- ── Strings not covered by the v26.4.25 backup (added in v26.5.x). Curated manually.
-    ["“清除全部设置”会把 EXBoss 的全部配置都恢复到初始状态。"] = "\"Clear All Settings\" restores every EXBoss setting to its initial state.",
-    ["(待开发)"]                                                    = "(Coming soon)",
-    ["%s"]                                                          = "%s",
-    ["|cff00ff00%s|r = 技能名称  |cffffd100%t|r = 倒计时数字"]      = "|cff00ff00%s|r = spell name  |cffffd100%t|r = countdown number",
-    ["4) 清除全部设置（包含外观）"]                                 = "4) Clear All Settings (including appearance)",
-    ["边框"]                                                        = "Border",
-    ["播放文字"]                                                    = "Play Text",
-    ["此功能为检查玩家当前读条是否能在该技能读条结束前读完"]      = "Checks whether your current cast finishes before the boss's cast completes.",
-    ["倒数文本"]                                                    = "Countdown Text",
-    ["倒数语音"]                                                    = "Countdown Voice",
-    ["读条"]                                                        = "Casting",
-    ["读条设置"]                                                    = "Cast Settings",
-    ["该技能语音已被作者临时禁用"]                                  = "Voice for this spell has been temporarily disabled by the author.",
-    ["勾选编辑模式中要显示的项目"]                                  = "Check items to display in Edit Mode.",
-    ["会重新使用 Lua 预设默认值。是否继续？"]                       = "Lua preset defaults will be reapplied. Continue?",
-    ["计时规则"]                                                    = "Timing Rules",
-    ["技能数字倒数语音、名称提前秒数与单数字试听。"]                = "Spell countdown voice, name lead seconds, and single-digit preview.",
-    ["仅影响 EXBoss 自身本地化文本，切换后建议重载界面。"]          = "Only affects EXBoss's own localized text; reload the UI after switching.",
-    ["仅自动选择普通对话选项，不会自动接任务。"]                    = "Auto-selects standard gossip options only; does not accept quests.",
-    ["开启中央文字预警提示音（预设叮一声）"]                        = "Play an audible chime for center-text alerts (default: ding).",
-    ["可选：首领战中自动将战斗音频预警分类音量静音（0），脱战恢复原值。"] = "Optional: mute the Sound Alerts channel to 0 during boss fights and restore it on combat end.",
-    ["每个数字都可以在“语音包标签”和“LSM音效”之间切换；Boss/小怪技能的提前秒数仍然在各自设置页里配置。"] = "Each digit can switch between \"Voice Pack Label\" and \"LSM Sound\"; per-spell lead seconds stay on each spell's settings page.",
-    ["启用倒数"]                                                    = "Enable Countdown",
-    ["请回到主城降钥石NPC(传送门旁边) 对话关闭"]                    = "Return to the keystone-downgrade NPC in your capital (next to the portal) and end the conversation.",
-    ["全部显示"]                                                    = "Show All",
-    ["确认后将停止英文环境下的自动强制切换。"]                      = "Confirming stops the automatic force-switch on English clients.",
-    ["确认继续？"]                                                  = "Confirm and continue?",
-    ["如果可以则显示绿色 否则显示红色 常用于比如AOE附带沉默效果的技能 用于判断当前条是否被中断"] = "Green if your cast survives, red otherwise. Useful for AoE-plus-silence spells to gauge whether your cast will be interrupted.",
-    ["是否现在重载界面以完整生效？"]                                = "Reload the UI now to apply fully?",
-    ["首次施放时间"]                                                = "First Cast Time",
-    ["数字 %d"]                                                     = "Digit %d",
-    ["数字开关与试听"]                                              = "Digit Toggle and Preview",
-    ["说明"]                                                        = "Description",
-    ["提前倒数"]                                                    = "Early Countdown",
-    ["显示设置"]                                                    = "Display Settings",
-    ["姓名版设置"]                                                  = "Nameplate Settings",
-    ["姓名版图标参数控制图标本体；姓名版倒数字体参数控制图标上的数字大小、颜色、字体、描边和偏移。"] = "\"Nameplate Icon\" controls the icon itself; \"Nameplate Countdown Font\" controls the digit size, color, font, outline, and offset on the icon.",
-    ["易伤阶段结束"]                                                = "Vulnerable Phase End",
-    ["语音包选择统一走“语音/配置”页；倒数是否实际播放仍然跟随具体法术设置，这里只控制数字 1-5 的启用、来源和 LSM 选择。"] = "Voice pack selection lives on the \"Voice / Config\" page. Whether countdowns actually play still follows each spell's setting; this page only controls digits 1–5: enable, source, and LSM choice.",
-    ["圆环进度"]                                                    = "Ring Progress",
-    ["中央文本内容"]                                                = "Center Text Content",
-    ["中央文字"]                                                    = "Center Text",
-    ["中央文字(中)"]                                                = "Center Text (Medium)",
-    ["准备易伤阶段"]                                                = "Vulnerable Phase Incoming",
-    ["自动对话"]                                                    = "Auto Gossip",
-    ["CD时间"]                                                      = "Cooldown",
-    ["EXBoss 编辑模式"]                                             = "EXBoss Edit Mode",
-
-    -- ── Multi-line warning / description strings (embedded \n).
-    ["|cffaaaaff预览：|r\n%s"] = "|cffaaaaffPreview:|r\n%s",
-    ["|cffff4444危险：将清空 EXBoss 的全部设置（包含外观）并重载。此操作不可撤销。|r\n确认继续？"] =
-        "|cffff4444Danger: this will clear every EXBoss setting (including appearance) and reload. The action cannot be undone.|r\nConfirm and continue?",
-    ["|cffffcc00将清空 EXBoss 的通用设置、语音配置、技能配置与时间轴设置，但保留外观样式。|r\n确认继续？"] =
-        "|cffffcc00This clears EXBoss general settings, voice config, spell config, and timeline settings, but keeps the appearance style.|r\nConfirm and continue?",
-    ["|cffffcc00将清空小怪内置CD的全局设置、姓名版设置和所有法术覆盖。|r\n会重新使用 Lua 预设默认值。是否继续？"] =
-        "|cffffcc00This clears Trash CD global settings, nameplate settings, and all spell overrides.|r\nThe Lua preset defaults will be reapplied. Continue?",
-    ["其他语音页异常:\n%s"]      = "Other voice page error:\n%s",
-    ["语音包设置页异常:\n%s"]    = "Voice pack page error:\n%s",
-    ["切换成功：%s\n是否现在重载界面以完整生效？"] =
-        "Switched to: %s\nReload the UI now to apply fully?",
-    ["副本 / BOSS 导航\n(待开发)"] = "Dungeon / Boss Navigation\n(coming soon)",
-    ["当前设置：%s | 客户端：%s | 当前生效：%s\n仅影响 EXBoss 自身本地化文本，切换后建议重载界面。"] =
-        "Current setting: %s | Client: %s | Effective: %s\nOnly affects EXBoss's own localized text; reload the UI after switching.",
-    ["技能预警时在屏幕中央显示5秒倒数文字。\n|cff00ff00%s|r = 技能名称  |cffffd100%t|r = 倒计时数字"] =
-        "Show a 5-second countdown text in the screen center when a spell triggers.\n|cff00ff00%s|r = spell name  |cffffd100%t|r = countdown number",
-    ["控制全局显示：仅计时条 / 仅束状条 / 两者都启用 / 两者都隐藏。\n可单独关闭大秘境或团本首领提示；关闭后将整体禁用该场景的 Boss 计时、中央文字、语音与颜色覆盖。\n可按当前职责过滤坦克类 Boss 技能提示。\n可选：首领战中自动将战斗音频预警分类音量静音（0），脱战恢复原值。"] =
-        "Controls the global display: Timer Bar Only / Bun Bar Only / Both Enabled / Both Hidden.\nMythic+ and Raid boss alerts can be disabled independently; disabling either turns off boss timers, center text, voice, and color overrides for that scenario.\nTank-type boss spell alerts can be filtered by your current role.\nOptional: mute the Sound Alerts channel to 0 during boss fights and restore it on combat end.",
-    ["推荐先使用针对性重置：外观问题用“仅重置外观设置”，小怪CD异常用“重置小怪内置CD设置”。\n“重置所有配置（不包含外观）”会清空通用设置、语音配置、技能配置与时间轴设置，但保留外观。\n“清除全部设置”会把 EXBoss 的全部配置都恢复到初始状态。"] =
-        "Prefer targeted resets first: use \"Reset Appearance Only\" for appearance issues; use \"Reset Trash Built-in CD Settings\" for Trash CD problems.\n\"Reset All Config (Keep Appearance)\" clears general, voice, spell, and timeline settings while keeping appearance.\n\"Clear All Settings\" returns every EXBoss setting to its initial state.",
-    ["提供四种重置方式：\n1) 仅重置外观设置\n2) 仅重置小怪内置CD设置\n3) 重置所有配置（不包含外观）\n4) 清除全部设置（包含外观）"] =
-        "Four reset modes are available:\n1) Reset Appearance Only\n2) Reset Trash Built-in CD Settings Only\n3) Reset All Config (Keep Appearance)\n4) Clear All Settings (Including Appearance)",
-    ["检测到玩家(或是队友) 已经开启\"林多尔米指引\"(Lindormi's Guidance)的功能,此功能会导致小怪内置CD失效/乱报\n请回到主城降钥石NPC(传送门旁边) 对话关闭"] =
-        "Detected that you (or a party member) have \"Lindormi's Guidance\" enabled. This causes Trash CD to fail or report incorrectly.\nReturn to the keystone-downgrade NPC in your capital (next to the portal) and end the conversation to turn it off.",
-    ["这是非英文语音包。\n确认后将停止英文环境下的自动强制切换。"] =
-        "This is a non-English voice pack.\nConfirming stops the automatic force-switch on English clients.",
-    ["隐藏 X 秒以上的计时条：只在最后 X 秒显示小怪计时条。\n技能冷却结束后 X 秒隐藏：条子到点后若怪物尚未成功施法，会停在 0 继续保留；成功施法后才进入下一轮 CD，或超过额外 X 秒后隐藏。\n隐藏NPCID只隐藏姓名版上方的识别文字，不影响内置CD图标。\n姓名版图标参数控制图标本体；姓名版倒数字体参数控制图标上的数字大小、颜色、字体、描边和偏移。"] =
-        "\"Hide bars over X sec\": Trash timer bars are only shown during the final X seconds.\n\"Hide X sec after cooldown\": once the bar reaches zero, if the mob has not yet cast successfully, the bar stays at 0; a successful cast starts the next cooldown, otherwise the bar hides after an additional X seconds.\n\"Hide NPCID\" only hides the identifier text above the nameplate; the built-in CD icon is unaffected.\n\"Nameplate Icon\" controls the icon itself; \"Nameplate Countdown Font\" controls the digit size, color, font, outline, and offset on the icon.",
-
-    -- v26.5.22 sync — Targeted Alert (TargetAlertPage)
-    ["被点名提示"]                    = "Targeted Alert",
-    ["被点名提示 (TargetAlert)"]      = "Targeted Alert (TargetAlert)",
-    ["|cffff120aDPS职责下开启|r"]     = "|cffff120aEnable for DPS Role|r",
-    ["|cff02ff0a治疗职责下开启|r"]    = "|cff02ff0aEnable for Healer Role|r",
-    ["图标尺寸"]                      = "Icon Size",
-    ["时间文本设置"]                  = "Time Text Settings",
-
-    -- v26.5.22 sync — GeneralOverviewPage timeline-style + raid-only countdown
-    ["时间轴样式选择"]                                                    = "Timeline Style",
-    ["(该设置只在团本生效,只能整体启用或是禁用,无法过滤)"]                = "(Only applies in raids; enabled or disabled as a whole, no filtering.)",
-    ["注意:声音大小请勿在此修改,若要调整声音大小请在ESC的设置面板修改"]   = "Note: do not change sound volume here. Adjust it in the ESC settings panel.",
-
-    -- v26.5.22 sync — HomePage locale-force dropdown (extra locales)
-    ["强制 deDE"] = "Force deDE",
-    ["强制 esES"] = "Force esES",
-    ["强制 esMX"] = "Force esMX",
-    ["强制 frFR"] = "Force frFR",
-    ["强制 itIT"] = "Force itIT",
-    ["强制 koKR"] = "Force koKR",
-    ["强制 ptBR"] = "Force ptBR",
-    ["强制 ruRU"] = "Force ruRU",
-    ["强制 zhTW"] = "Force zhTW",
-
-    -- v26.5.22 sync — Pull countdown (PullCountdown)
-    ["为开怪倒数 播放语音"] = "Play voice for pull countdown",
-    ["开怪倒数功能未就绪"]  = "Pull countdown feature is not ready.",
-
-    -- v26.5.22 sync — Maisara Caverns shield panels (GlobalSettingsPage)
-    ["迈萨拉洞窟 - 小怪护盾面板"] = "Maisara Caverns - Trash Shield Panel",
-    ["迈萨拉洞窟 - 沃达扎护盾条"] = "Maisara Caverns - Vordaza Shield Bar",
-    ["最多显示几个"]              = "Max bars to show",
-    ["护盾"]                      = "Shield",
-    ["沃达扎护盾条"]              = "Vordaza Shield Bar",
-    ["额外圆环"]                  = "Extra Ring",
-    ["用于调整迈萨拉洞窟阴冷散兵护盾面板的位置。点击后进入 EXBoss 编辑模式，可直接拖动绿色锚点。"] =
-        "Adjusts the position of the Grim Skirmisher shield panel in Maisara Caverns. Clicking opens EXBoss Edit Mode; drag the green anchor to move it.",
-    ["用于调整迈萨拉洞窟沃达扎护盾条的位置。点击后进入 EXBoss 编辑模式，可直接拖动绿色锚点。"] =
-        "Adjusts the position of the Vordaza shield bar in Maisara Caverns. Clicking opens EXBoss Edit Mode; drag the green anchor to move it.",
-
-    -- v26.5.22 sync — VoicePackPage "Trash Author Preset" flow
-    ["小怪作者方案"]                  = "Trash Author Preset",
-    ["当前方案"]                      = "Current Preset",
-    ["导入覆盖"]                      = "Import (Overwrite)",
-    ["从作者插件导入整套小怪配置；这是一次性覆盖，不保留回退。"] =
-        "Import the full trash config from the author addon. This is a one-time overwrite with no rollback.",
-    ["当前没有可用的小怪作者方案"]    = "No trash author preset available.",
-    ["当前没有可用的小怪作者方案，请先在作者插件的 Config/TrashConfig.lua 粘贴“小怪作者Lua”。"] =
-        "No trash author preset available. Paste the \"Trash Author Lua\" into the author addon's Config/TrashConfig.lua first.",
-    ["请先选择小怪作者方案"]          = "Select a trash author preset first.",
-    ["小怪作者方案导入接口未就绪"]    = "Trash author preset import interface is not ready.",
-    ["导入作者小怪配置失败："]        = "Failed to import author trash config: ",
-    ["作者小怪配置已导入（覆盖当前本地配置）"] = "Author trash config imported (replaces the current local config).",
-    ["确认导入小怪作者方案：%s ？\n这会直接覆盖当前本地小怪配置。"] =
-        "Confirm import of trash author preset: %s?\nThis directly overwrites the current local trash config.",
-
-    -- v26.5.22 sync — ImportExportPage "Trash Author Lua" export
-    ["小怪作者Lua"]                       = "Trash Author Lua",
-    ["导出小怪作者Lua"]                   = "Export Trash Author Lua",
-    ["小怪作者Lua已生成"]                 = "Trash Author Lua generated.",
-    ["小怪作者Lua导出不包含Boss槽位"]     = "Trash Author Lua export does not include boss slots.",
-    ["小怪作者Lua导出不包含设置页外观"]   = "Trash Author Lua export does not include settings appearance.",
-    ["请先勾选小怪CD设置"]                = "Tick the Trash CD setting first.",
-
-    -- v26.5.24 sync — Extra Shield Bar (ExtraShieldBarPage / EditMode / ExtraShieldBar)
-    ["额外护盾条"]       = "Extra Shield Bar",
-    ["额外护盾条设置"]   = "Extra Shield Bar Settings",
-    ["供首领/副本额外功能复用的单体护盾监控条。"] =
-        "A single-target shield monitor bar reused by boss and dungeon extra features.",
-    ["显示数值"]         = "Show Value",
-    ["数值文本"]         = "Value Text",
-    ["测试护盾(3秒)"]    = "Test Shield (3s)",
-    ["小怪护盾监控"]     = "Trash Shield Monitor",
-
-    -- v26.5.24 sync — Nearby Mob Cast alert (migrated from ExwindTools); 大米 = M+
-    ["大米怪物施法"]     = "Mythic Mob Casts",
-
-    -- v26.5.24 sync — PanelFrame "About" tab
-    ["关于插件"]         = "About",
-
-    -- v26.5.24 sync — Auto Gossip (GeneralOverviewPage). NPX is new this build;
-    -- AA/MC/POS siblings ship in upstream ExwindCore enUS.
-    ["[大秘境] 自动对话节点(NPX)BUFF"] = "[Mythic+] Auto Talk Nexus-Point (NPX) Buff",
-
-    -- v26.5.24 sync — HomePage feedback / credits
-    ["直播间"]           = "Livestream",
-    ["测试协助"]         = "Testing Support",
-    ["额外感谢"]         = "Special Thanks",
-    ["感谢以下贡献者提供各语言翻译。"] = "Thanks to the contributors below for the language translations.",
-    ["如有遗漏请提醒我"] = "Please let me know if anyone is missing.",
-
-    -- v1.0.14 sync — PanelFrame "Tools" tab (new ToolsPage)
-    ["小工具"] = "Tools",
-
-    -- v1.0.14 sync — TargetAlertPage voice settings
-    ["启用单点音效"]   = "Enable Single-Target Sound",
-    ["单点名LSM音效"]  = "Single-Target LSM Sound",
-    ["启用双点音效"]   = "Enable Multi-Target Sound",
-    ["多点名LSM音效"]  = "Multi-Target LSM Sound",
-    ["检测延迟(秒)"]   = "Detect Delay (sec)",
-
-    -- v1.0.14 sync — ImportExportPage "Built-in Author" export flow
-    ["内置作者"]                       = "Built-in Author",
-    ["选择内置作者"]                   = "Select Built-in Author",
-    ["选择要生成到哪个内置作者文件。"] = "Choose which built-in author file to generate into.",
-    ["注意：这是给内置作者使用的选项。"] = "Note: this option is for built-in authors.",
-    ["请先勾选一个导出目标"]           = "Tick an export target first.",
-    ["导出Lua一次只能选择一个目标"]    = "Export Lua can target only one item at a time.",
-    ["当前没有可用的内置作者"]         = "No built-in author available.",
-
-    -- v1.0.14 sync — VoicePackPage "Settings Preset" import flow (综合设置 = combined settings)
-    ["综合设置方案"]                   = "Settings Preset",
-    ["从作者插件导入整套综合设置；这是一次性覆盖，不保留回退。"] =
-        "Import the full settings from the author addon. This is a one-time overwrite with no rollback.",
-    ["当前没有可用的综合设置方案"]     = "No settings preset available.",
-    ["当前没有可用的综合设置方案，请先在作者插件的 Presets/SettingsPage.lua 粘贴“导出Lua”。"] =
-        "No settings preset available. Paste the \"Export Lua\" into the author addon's Presets/SettingsPage.lua first.",
-    ["请先选择综合设置方案"]           = "Select a settings preset first.",
-    ["综合设置方案数据无效"]           = "Settings preset data is invalid.",
-    ["综合设置方案导入接口未就绪"]     = "Settings preset import interface is not ready.",
-    ["导入综合设置失败："]             = "Failed to import settings: ",
-    ["综合设置已导入（覆盖当前本地设置）"] = "Settings imported (replaces the current local settings).",
-    ["确认导入综合设置方案：%s ？\n这会直接覆盖当前本地综合设置。"] =
-        "Confirm import of settings preset: %s?\nThis directly overwrites the current local settings.",
-
-    -- v1.0.14 sync — VoicePackPage trash-preset path moved to Presets/TrashConfig.lua
-    ["当前没有可用的小怪作者方案，请先在作者插件的 Presets/TrashConfig.lua 粘贴“导出Lua”。"] =
-        "No trash author preset available. Paste the \"Export Lua\" into the author addon's Presets/TrashConfig.lua first.",
-
-    -- v1.0.14 sync — Crawth (Algeth'ar Academy) center-screen activation countdown
-    ["BOSS激活"] = "Boss Activated",
-
-    -- 2026-06-06 upstream sync — EXBoss IconAlert settings page (new generic
-    -- icon container; siblings 图标/启用/增长方向/图标设置 covered upstream)
-    ["显示文本"] = "Show Text",
-    ["通用图标容器，由其他模块通过 API 推入显示条目。可选发光，并支持多个图标向左/右/上/下增长。"] =
-        "Generic icon container; other modules push display entries to it via API. Optional glow, with icons able to grow left / right / up / down.",
-
-    -- 2026-06-06 upstream sync — EXBoss HomePage redesign cards (not covered by
-    -- upstream EXBOSS-Locale enUS; 中文/英文 URL labels left as-is on purpose)
-    ["语音包列表"]                     = "Voice Pack List",
-    ["将你的配置/语音打包成插件"]      = "Package your settings / voice pack into an addon.",
-    ["如果你觉得插件不错，可以小额赞助"] = "If you like the addon, consider a small donation",
-    ["复制或选中下面联系方式即可。"]    = "Just copy or select the contact info below.",
-    ["复制或选中下面链接即可。"]        = "Just copy or select the link below.",
-    ["如果你想参与本地化或是反馈，可以在："] = "Want to help localize or give feedback? Reach us at:",
-    ["首页依赖 ExwindTools.UI 与 ExwindGrid，当前未就绪。请确认 ExwindCore 已正确加载后重开面板。"] =
-        "Home needs ExwindTools.UI and ExwindGrid. Reload after ExwindCore is ready.",
-
-    -- 2026-06-12 upstream sync — DungeonExtraPage trash-shield-bar toggle
-    -- (page siblings all ship in upstream EXBOSS-Locale enUS)
-    ["启用小怪护盾条模块"] = "Enable Trash Shield Bar Module",
-
-    -- 12.0.7 sync — HomePage toggle for the new EXBoss minimap button
-    ["隐藏 EXBoss 小地图按钮"] = "Hide EXBoss Minimap Button",
-
-    -- S2 upstream sync — sidebar search box (PanelFrame/GlobalSettingsPage/ToolsPage)
-    ["搜索..."]     = "Search...",
-    ["搜索设置..."] = "Search settings...",
-    ["没有匹配项"]  = "No matches",
-
-    -- S2 upstream sync — SpellTarget grow-direction dropdown
-    ["整排居中"] = "Center Row",
-    ["锚点居中"] = "Center Anchor",
-
-    -- S2 upstream sync — TargetAlertPage checkbox + StateIcons toggle
-    ["显示法术名称"] = "Show Spell Name",
-    ["隐藏时间文本"] = "Hide Time Text",
-
-    -- 12.1 upstream sync — VoicePackPage author cards
-    ["各职责选择 Author；User 配置由现有运行时逻辑自动使用。"]
-        = "Pick an Author per role; your own User config is applied automatically by the existing runtime.",
-
-    -- Boss-spell editor checkbox labels clip at their grid cell
-    -- (ApplyBossSettingsLabelSafety); upstream's enUS values overflow even
-    -- after the ModuleLayouts width nudges, so ship tighter values.
-    ["|cffffd637中央文本|r"] = "|cffffd637Center Text|r",
-    ["|cffffd637倒数提示|r"] = "|cffffd637Countdown|r",
-
-    -- VoicePackPage profile-management card: upstream's enUS desc wraps a
-    -- line further than the zh original and runs into the widgets below
-    -- (fixed-y layout). Same for the bottom status line.
-    ["大秘境和团本的用户配置都只保存玩家明确写入的覆盖；内置作者不可改名或删除。"]
-        = "User profiles keep only your explicit overrides; built-in Authors can't be renamed.",
-    ["大秘境与团本均按当前职责分别选择 Author 与 User；玩家修改只保留为明确 User 覆盖。"]
-        = "M+ and Raid pick Author/User per role; your changes are saved as explicit User overrides.",
-
-    -- 12.1 upstream sync — GlobalSettingsPage overview blurb (one key,
-    -- four newline-separated lines).
-    ["控制全局显示：仅计时条 / 仅束状条 / 两者都启用 / 两者都隐藏。\n可分别关闭大秘境或团本首领提示；关闭后将整体禁用对应场景的 Boss 计时、中央文字、语音与颜色覆盖。\n可按当前职责过滤坦克类 Boss 技能提示。\n可选：首领战中自动将战斗音频预警分类音量静音（0），脱战恢复原值。"]
-        = "Global display: timer bars only / bun bars only / both / neither.\nMythic+ and raid boss alerts switch off independently; turning one off disables that scene's boss timers, center text, voice and color overrides entirely.\nTank-only boss ability alerts can be filtered by your current role.\nOptional: mute the combat audio-warning sound category (0) during boss fights and restore it out of combat.",
-    -- 12.1 upstream sync (v26.8.21) — Appearance Profiles + the rewritten
-    -- Author/User Import-Export flow (ImportExportPage / VoicePackPage).
-    -- Role labels: upstream renamed 大米* to 大秘境* and spaced "团本 DPS",
-    -- so its own enUS rows no longer match. Keep its wording.
-    ["大秘境坦克"]        = "M+ Tank",
-    ["大秘境治疗"]        = "M+ Healer",
-    ["大秘境 DPS"]        = "M+ DPS",
-    ["团本 DPS"]          = "Raid DPS",
-    ["大秘境坦克 Author"] = "M+ Tank Author",
-    ["大秘境治疗 Author"] = "M+ Healer Author",
-    ["大秘境 DPS Author"] = "M+ DPS Author",
-    ["团本 DPS Author"]   = "Raid DPS Author",
-
-    -- Import / Export page — export half
-    -- Lives only in ExwindCore/Locale/enUS.lua upstream, which EXBoss's
-    -- L store does not chain to -- the button rendered "生成Export String".
-    -- Shortened from ExwindCore's "Generate Export String": the button is a
-    -- fixed 170x38 and the longer value overflows it in Expressway.
-    ["生成导出字符串"] = "Generate String",
-    ["导出包名称（可选，供接收方识别）"] = "Bundle Name (optional, shown to the recipient)",
-    ["是否导出外观配置"]   = "Export Appearance Profile",
-    ["选择外观配置"]       = "Select Appearance Profile",
-    ["没有可用外观配置"]   = "No appearance profiles available",
-    ["是否导出大秘境配置"] = "Export M+ Config",
-    ["是否导出团本配置"]   = "Export Raid Config",
-    ["外观 / Boss 配置"]   = "Appearance / Boss Config",
-    ["导出系统不可用"]     = "Export system unavailable",
-    ["已导出所选配置"]     = "Exported the selected configuration",
-    ["复制，或点击"]       = "to copy, or click",
-    ["Boss 配置始终按「Author + 对应 User 覆盖」成对导出。相同 Author 只会导出一次，并附带职责启用映射。"]
-        = "Boss configs always export as Author + bound User override pairs. A shared Author is exported once, with the role enable map attached.",
-
-    -- Import / Export page — import half
-    ["名称（必填）"]     = " Name (required)",
-    ["请填写："]         = "Required: ",
-    ["导入名称不能重复："] = "Import name must be unique: ",
-    ["请先点击解析"]     = "Click Parse first",
-    ["解析成功：选择后执行导入"]         = "Parsed: choose what to import, then run it",
-    ["解析成功：勾选要导入并启用的内容"] = "Parsed: tick what to import and enable",
-    ["导入系统不可用"]   = "Import system unavailable",
-    ["外观配置系统不可用"] = "Appearance profile system unavailable",
-    ["Boss 配置系统不可用"] = "Boss config system unavailable",
-    ["外观配置名称已存在："] = "Appearance profile name already exists: ",
-    ["Author 配置名称已存在："] = "Author config name already exists: ",
-    ["内容：外观与模块配置"] = "Contents: appearance and module settings",
-    ["导入后会直接启用，并重载界面。"] = "Importing applies immediately and reloads the UI.",
-    ["旧版内容："] = "Legacy contents: ",
-    ["旧字符串没有职责映射：可导入，但不会自动启用。"]
-        = "Legacy strings carry no role mapping: they import, but are not enabled automatically.",
-    ["导出包名称："] = "Bundle name: ",
-    [" 个 Author + User 配置对"] = " Author + User config pairs",
-    ["勾选的职责会导入并切换；未勾选的职责不会导入对应配置。"]
-        = "Ticked roles are imported and switched to; unticked roles keep their current config.",
-    ["导入并启用外观配置"] = "Import and Enable Appearance Profile",
-    ["导入旧版 Author + User（不自动启用）"] = "Import Legacy Author + User (not auto-enabled)",
-    ["导入并切换："] = "Import and switch: ",
-    ["战斗中不能导入或切换配置"] = "Cannot import or switch configs in combat",
-    ["没有勾选需要导入的内容"]   = "Nothing ticked to import",
-    ["无法重载界面，未完成切换"] = "Cannot reload the UI; switch not completed",
-    ["已导入。旧版字符串不会自动切换配置。"]
-        = "Imported. Legacy strings do not switch configs automatically.",
-
-    -- VoicePackPage — active-configuration card + Author management card
-    ["当前配置选择"] = "Active Configuration",
-    ["外观配置"]     = "Appearance Profile",
-    ["外观配置与六个职责的当前 Author 配置。切换任一项会在确认后重载界面。"]
-        = "Appearance profile and the Author for each of the six roles. Changing one reloads the UI.",
-    ["各职责只选择 Author；对应的 User 覆盖始终自动绑定该 Author，不能独立选择。"]
-        = "Pick only an Author per role; its User override is always bound to that Author and cannot be chosen separately.",
-    ["Author 配置管理"] = "Author Config Management",
-    ["这里只管理 Author。User 覆盖始终绑定 Author，不可独立选择或管理。"]
-        = "Authors only. User overrides stay bound to their Author.",
-    ["选择 Author 配置"] = "Select Author Config",
-    ["Author 名称"]      = "Author Name",
-    ["内置 Author"]      = "Built-in Author",
-    ["导入 Author"]      = "Imported Author",
-    ["内置 Author 无法删除"]         = "Built-in Authors cannot be deleted",
-    ["内置 Author 无法重命名或删除"] = "Built-in Authors cannot be renamed or deleted",
-    ["请选择 Author 配置并输入名称"] = "Select an Author config and enter a name",
-    ["请选择要删除的 Author 配置"]   = "Select an Author config to delete",
-    ["战斗中不能切换外观配置"] = "Cannot switch appearance profiles in combat",
-    ["切换失败："] = "Switch failed: ",
-
-    -- 12.1 upstream sync (v26.8.24) — the rebuilt M+ Aura Sound page
-    -- (BossPage_DungeonCommon) and the CastProgressBar general-settings
-    -- block. Upstream enUS caught up in v26.8.27 (its "2026-08-25
-    -- localized gap fill"); the rows that matched ours verbatim were
-    -- dropped, these stay because our wording is deliberately different
-    -- (result-line phrasing, shorter labels for the settings grid).
-    ["多个声音（待统一）"]     = "Multiple sounds (not unified)",
-    ["请先选择 LSM 音效"]      = "Select an LSM sound first",
-    ["显示全部动作"]           = "Showing all actions",
-    ["搜索法术、ID、单位、分类..."] = "Search spell, ID, unit, or category...",
-    ["勾选 action 归入此分类；音效仅在上方卡片设置。"]
-        = "Tick actions to assign them to this category; the sound is set only in the card above.",
-    ["最大显示"]   = "Max Visible",
-
-    -- v26.8.27 sync — ImportExportPage "import via the public Wago API"
-    -- test button (Modules/Wago/API.lua, _G.EXBossWagoAPI) + its status
-    -- lines. Not in upstream enUS.
-    ["测试：通过 Wago API 导入"]        = "Test: import via Wago API",
-    ["Wago API 不可用"]                 = "Wago API unavailable",
-    ["Wago API 导入失败："]             = "Wago API import failed: ",
-    ["Wago API 导入成功"]               = "Wago API import succeeded",
-    ["Wago API 导入成功，正在重载界面"] = "Wago API import succeeded, reloading UI",
-
-    -- GlobalSettingsPage descKey (resolved via L[t.descKey], never a
-    -- literal L["..."], so find_untranslated cannot see it). Upstream
-    -- dropped the GTFO section and shortened the blurb.
-    ["开怪倒数与数字语音。"] = "Pull countdown and number voices.",
-
-    -- v26.9.15 sync — per-boss "extras" cards on the Boss page (first
-    -- one: Murder Row / Xathuux vulnerability alert). Encounter files
-    -- capture these at EXBoss load, so Patches/BossExtrasText also feeds
-    -- them through DisplayText. Not in upstream enUS.
-    ["易伤提示"]     = "Vulnerability Alert",
-    ["启用易伤提示"] = "Enable vulnerability alert",
-    ["提前 4 秒提示易伤，随后显示持续 15 秒的 30% 易伤阶段倒数。"]
-        = "Warns 4 seconds before the boss becomes vulnerable, then counts down the 15-second 30% vulnerability window.",
-    ["配置不可用"]   = "Configuration unavailable",
-
+}
+
+-- Keys whose English must win over upstream's enUS even though upstream
+-- defines them. Shared by both domains (ExwindCoreL.lua adds its own
+-- rows). Every row needs a one-line `-- WHY:`. Empty: no upstream enUS
+-- string reviewed on 2026-12-04 was wrong or misleading enough to override.
+ns.Translations.ForceOverride = ns.Translations.ForceOverride or {}
+
+-- Boss-timeline event names (EXBossData/EncounterData.lua `eventName`).
+-- Upstream shows them through Locale.TranslateBossDynamicText, an EXACT
+-- ExBoss.L[key] lookup, and its enUS covers 2 of the 225 distinct names.
+-- Kept out of ExBossL on purpose: ExBossL feeds Resolver.DisplayText's
+-- substring pass, where short spell names would rewrite fragments of
+-- longer text. Merged fill-only into the ExBoss enUS store as exact keys.
+-- English = live SpellName DB2 (12.1.7.71263, wago.tools) for the event's
+-- spellID; zh verified against the zhCN SpellName of the same ID except
+-- where noted.
+ns.Translations.ExBossEventNames = {
+    ["军团打击"] = "Legion Strike", -- event 30, spell 473898
+    ["魔化狂怒"] = "Demonic Rage", -- event 32, spell 474197
+    ["古尔丹之指"] = "Fingers of Gul'dan", -- event 37, spell 474462
+    ["召唤邪犬"] = "Summon Vilefiend", -- event 38, spell 474408
+    ["虚空冲击"] = "Void Blast", -- event 39, spell 1297017
+    ["聚集暗影"] = "Gather Shadows", -- event 40, spell 1262901
+    ["黑暗绽放"] = "Dark Bloom", -- event 41, spell 1300259
+    ["虚灵碎片"] = "Ethereal Shards", -- event 42, spell 1225011
+    ["激怒蠕行者"] = "Provoke Creeper", -- event 46, spell 1222371
+    ["巨型爪击"] = "Hulking Claw", -- event 47, spell 1222642
+    ["毒性吐息"] = "Noxious Breath", -- event 54, spell 1222721
+    ["毒液喷溅"] = "Poison Splash", -- event 55, spell 1226120
+    ["不稳定的奇点"] = "Unstable Singularity", -- event 56, spell 1248112
+    ["星辰坠击"] = "Cosmic Crash", -- event 57, spell 1227197
+    ["引力宝珠"] = "Gravitic Orbs", -- event 58, spell 1310025
+    ["冰川折磨"] = "Glacial Torment", -- event 67, spell 1235548
+    ["狂怒的飑风"] = "Raging Squall", -- event 68, spell 1235623
+    ["粉碎冰刺"] = "Shattering Frostspike", -- event 69, spell 1235783
+    ["寒冰暴雨"] = "Frozen Tempest", -- event 70, spell 1235656
+    ["腐坏补给"] = "Spoiled Supplies", -- event 86, spell 1234233
+    ["裂地强击"] = "Earthshatter Slam", -- event 87, spell 1234021
+    ["贪婪咆哮"] = "Ravenous Bellow", -- event 88, spell 1234681
+    ["强力咆哮"] = "Forceful Roar", -- event 89, spell 1255385
+    ["回响重击"] = "Echoing Maul", -- event 90, spell 1242860
+    ["战神之怒"] = "Fury of the War God", -- event 91, spell 1243273
+    ["压制强攻"] = "Overwhelming Onslaught", -- event 92, spell 1297792
+    ["镜像"] = "Mirror Images", -- event 120, spell 1264095
+    ["邪能飞溅"] = "Fel Spray", -- event 122, spell 1253811
+    ["火焰炸弹"] = "Fire Bomb", -- event 123, spell 1214357
+    ["当日送达"] = "Same-Day Delivery", -- event 124, spell 474765
+    ["绝命凶径"] = "Murder in a Row", -- event 125, spell 1218347
+    ["影舞步"] = "Killing Spree", -- event 127, spell 474478
+    ["灵魂鞭挞"] = "Spirit Thrash", -- event 163, spell 1262846
+    ["虚空奔涌"] = "Void Cascade", -- event 171, spell 1227247
+    ["基岩猛击"] = "Bedrock Slam", -- event 173, spell 1234753
+    ["播光急奔"] = "Lightsower Dash", -- event 174, spell 1234850
+    ["荆棘之刃"] = "Thornblade", -- event 175, spell 1235640
+    ["光明之花射线"] = "Lightblossom Beam", -- event 177, spell 1235564
+    ["青翠践踏"] = "Verdant Stomp", -- event 178, spell 1236746
+    ["唤棘者咆哮"] = "Thorncaller Roar", -- event 179, spell 1236709
+    ["嗜血注视"] = "Bloodthirsty Gaze", -- event 180, spell 1253410
+    ["光明之火"] = "Lightfire", -- event 181, spell 1239824
+    ["光明坠落"] = "Lightfall", -- event 182, spell 1240098
+    ["粉碎打击"] = "Pulverizing Strikes", -- event 183, spell 1240210
+    ["凶残痛击"] = "Grievous Thrash", -- event 184, spell 1241058
+    ["变形：熊"] = "Shapeshift: Bear", -- event 185, spell 1239885
+    ["变形：枭兽"] = "Shapeshift: Moonkin", -- event 186, spell 1239882
+    ["变形：哈籁尼尔"] = "Shapeshift: Haranir", -- event 187, spell 1239883
+    ["峡谷之灵"] = "Spirits of the Vale", -- event 188, spell 1241067
+    ["唤醒光绽"] = "Awaken the Lightbloom", -- event 189, spell 1246372
+    ["棘刺"] = "Thornspike", -- event 190, spell 1247685
+    ["凝聚光线"] = "Concentrated Lightbeam", -- event 191, spell 1246607
+    ["光绽精华"] = "Lightbloom's Essence", -- event 192, spell 1246858
+    ["毒伤"] = "Envenom", -- event 193, spell 1222795
+    ["邪能新星"] = "Fel Nova", -- event 202, spell 1223906
+    ["灾厄浪潮"] = "Malefic Wave", -- event 207, spell 1217345
+    ["巨响咆哮"] = "Monstrous Roar", -- event 297, spell 1262497
+    ["水流喷射"] = "Water Jet", -- event 366, spell 1268562
+    ["诱人水泡"] = "Alluring Bubble", -- event 367, spell 1257717
+    ["冰霜弹幕"] = "Frost Barrage", -- event 368, spell 1257608
+    ["激荡漩涡"] = "Swirling Whirlpools", -- event 369, spell 1258668
+    ["深渊之雨"] = "Abyssal Rain", -- event 370, spell 1260837
+    ["空灵冲刺"] = "Nether Dash", -- event 558, spell 1222098
+    ["利斧投掷"] = "Axe Toss", -- event 559, spell 1214641
+    ["光明灌注"] = "Light Infusion", -- event 610, spell 1230304
+    ["逃脱"] = "Escape", -- event 613, spell 1248184
+    ["服务员"] = "Server", -- event 615, spell 1218465
+    ["清洁工"] = "Cleaner", -- event 616, spell 1218466
+    ["毒液凝块"] = "Venom Coagulation", -- event 637, spell 1284251
+    ["剧毒水滴"] = "Toxic Droplets", -- event 638, spell 1284434
+    ["强化猛击"] = "Empowering Slam", -- event 639, spell 1284458
+    ["鲜血毒液注射"] = "Bloodvenom Injection", -- event 640, spell 1284487
+    ["凋零之血"] = "Blighted Blood", -- event 641, spell 1284483
+    ["衰弱瘴气"] = "Debilitating Miasma", -- event 642, spell 1284485
+    ["强酸静滞"] = "Vitriolic Stasis", -- event 643, spell 1284588
+    ["狂怒侧风"] = "Raging Crosswinds", -- event 652, spell 1285425
+    ["剧毒涌动"] = "Venomous Surge", -- event 653, spell 1305959
+    ["顶级掠食者"] = "Apex Predator", -- event 664, spell 1277025
+    ["呼啸旋涡"] = "Howling Maelstrom", -- event 665, spell 1285732
+    ["令人不安的凝视"] = "Unnerving Fixation", -- event 667, spell 1285911
+    ["狂暴"] = "Berserk", -- event 668, spell 26662
+    ["凋零毒素"] = "Blighted Toxin", -- event 669, spell 1287227
+    ["不稳定的瘴气"] = "Unstable Miasma", -- event 673, spell 1288232
+    ["精华撕裂"] = "Essence Rend", -- event 675, spell 1287426
+    ["盘魂点燃"] = "Soulcoil Ignition", -- event 676, spell 1285681
+    ["盘卷祭坛之牙"] = "Fangs of the Coiled Altar", -- event 677, spell 1282487
+    ["处斩"] = "Guillotine", -- event 678, spell 1283485
+    ["碎斧"] = "Axegrinder", -- event 680, spell 1283832
+    ["永恒夜幕"] = "Eternal Nightfall", -- event 682, spell 1286918
+    ["影牙"] = "Shadowfang", -- event 683, spell 1286308
+    ["幽暗炸弹"] = "Gloombomb", -- event 684, spell 1310882
+    ["恐惧行军"] = "Dreadmarch", -- event 685, spell 1289900
+    ["灵魂撕裂"] = "Soul Sever", -- event 686, spell 1286573
+    ["精魂狂笑"] = "Spiritcackle", -- event 687, spell 1286441
+    ["电闪雷鸣"] = "Thunder and Lightning", -- event 689, spell 1288235
+    ["过载"] = "Overload", -- event 690, spell 1288428
+    ["暴风"] = "Tempest Winds", -- event 691, spell 1288864
+    ["狂风之力"] = "Gale Force", -- event 692, spell 1289062
+    ["交织步"] = "Entwined Step", -- event 693, spell 1293497
+    ["虔诚呼唤"] = "Call of Devotion", -- event 694, spell 1289923
+    ["无眠的阿曼尼"] = "Restless Amani", -- event 695, spell 1295397
+    ["复仇嘶鸣"] = "Vengeful Hiss", -- event 696, spell 1290679
+    ["诱导"] = "Induction", -- event 697, spell 1290531
+    ["闪电尖塔"] = "Lightning Spire", -- event 698, spell 1291618
+    ["蛇母之怒"] = "Mother's Wrath", -- event 699, spell 1298367
+    ["被缚之怒"] = "Rage of the Shackled", -- event 700, spell 1286860
+    ["钻地"] = "Burrow", -- event 701, spell 264172
+    ["缠绕蛇群"] = "A Knot of Snakes", -- event 702, spell 1290031
+    ["雷霆喷吐"] = "Thunder Spit", -- event 703, spell 1289602
+    ["孵化"] = "Hatch", -- event 704, spell 1289205
+    ["闪电撕咬"] = "Lightning Bite", -- event 705, spell 1290797
+    ["毒蛇风暴"] = "Serpentstorm", -- event 706, spell 1293048
+    ["附身弹幕"] = "Possession Barrage", -- event 710, spell 1292036
+    ["腐蚀洪流"] = "Caustic Deluge", -- event 711, spell 1289192
+    ["解除盘卷"] = "Uncoiling", -- event 712, spell 1290001
+    ["腐蚀浪潮"] = "Caustic Waves", -- event 719, spell 1292188
+    ["灾变祈求"] = "Cataclysmic Invocation", -- event 721, spell 1291390
+    ["冰封烈焰"] = "Icebound Flames", -- event 722, spell 1286921
+    ["闪现新星"] = "Blink Nova", -- event 723, spell 1296025
+    ["巨力重击"] = "Mighty Thud", -- event 725, spell 1296092
+    ["旋壳"] = "Shell Spin", -- event 726, spell 1296061
+    ["投掷垃圾"] = "Throw Junk", -- event 727, spell 1291933
+    ["抛鱼"] = "Fling Fish", -- event 728, spell 1295817
+    ["蘑菇投掷"] = "Mushroom Toss", -- event 729, spell 1292104
+    ["风暴吐息"] = "Tempest Breath", -- event 730, spell 1293154
+    ["紧攫深渊"] = "Grasping Depths", -- event 731, spell 1293212
+    ["碎石击"] = "Stone Breaker", -- event 739, spell 1288484
+    ["邪恶洪流"] = "Vile Flood", -- event 740, spell 1294293
+    ["洪流"] = "Flood", -- event 741, spell 1294921
+    ["搅动深渊"] = "Stir the Depths", -- event 742, spell 1290956
+    ["盘卷脓液"] = "Coiling Ichor", -- event 743, spell 1290809
+    ["剧毒涌现"] = "Venomous Emergence", -- event 744, spell 1291404
+    ["怒火释放"] = "Fury Unleashed", -- event 746, spell 1286905
+    ["贪婪盛宴"] = "Ravenous Feast", -- event 751, spell 1290516
+    ["地狱火碾压"] = "Infernal Crush", -- event 752, spell 1295453
+    ["腐蚀唾液"] = "Corrosive Spit", -- event 753, spell 1291478
+    ["滴毒之牙"] = "Dripping Fangs", -- event 754, spell 1280935
+    ["吐金"] = "Spit Gold", -- event 767, spell 265773
+    ["撕裂碎片"] = "Shredding Shards", -- event 768, spell 1295854
+    ["霜火连射"] = "Frostfire Volley", -- event 776, spell 1295886
+    ["能量涌动"] = "Power Surge", -- event 780, spell 1296871
+    ["爆炸惊喜"] = "Explosive Surprise", -- event 781, spell 1297625
+    ["幽影破裂"] = "Umbral Rupture", -- event 782, spell 1296963
+    ["最终扬升"] = "Final Ascension", -- event 783, spell 1292779
+    ["变幻的原型毒液"] = "Shifting Protovenom", -- event 788, spell 1296878
+    ["盘卷祭坛亵渎"] = "Defilement of the Coiled Altar", -- event 794, spell 1298381
+    ["恶臭咆哮"] = "Fetid Roar", -- event 796, spell 1296219
+    ["三重喷吐"] = "Triple Shot", -- event 797, spell 1296220
+    ["反刍"] = "Regurgitate", -- event 798, spell 1296058
+    ["血腥响尾"] = "Gore Rattle", -- event 799, spell 1298559
+    ["毒蛇之咬"] = "Serpent's Bite", -- event 800, spell 1295905
+    ["冷酷处斩"] = "Grim Guillotine", -- event 803, spell 1299266
+    ["祈求"] = "Invoke", -- event 804, spell 1299673
+    ["剧毒孵化"] = "Toxic Incubation", -- event 806, spell 1299757
+    ["幽魂盘卷"] = "Spectral Coils", -- event 807, spell 1300530
+    ["撕裂"] = "Sever", -- event 811, spell 1299680
+    ["剧毒洪流"] = "Toxic Deluge", -- event 812, spell 1299960
+    ["同步毒液"] = "Synchronized Venom", -- event 813, spell 1299154
+    ["镰尾"] = "Tail Scythe", -- event 814, spell 1298949
+    ["濒死喘息"] = "Death Rattle", -- event 816, spell 1299053
+    ["怨毒狩猎"] = "Spiteful Hunt", -- event 817, spell 1300503
+    ["同化"] = "Assimilation", -- event 818, spell 1300686
+    ["切骨者"] = "Boneslicer", -- event 821, spell 1301413
+    ["毒牙仪式"] = "Ritual of the Fang", -- event 822, spell 1300876
+    ["砍倒"] = "Chop Down", -- event 824, spell 1301350
+    ["毒蛇呼唤"] = "Call of the Serpent", -- event 825, spell 1300751
+    ["盘绕猎物"] = "Circling Prey", -- event 826, spell 1301510
+    ["净化"] = "Cleansed", -- event 827, spell 1301963
+    ["污染之秽"] = "Defiling Taint", -- event 828, spell 1301202
+    ["剧毒喷吐"] = "Virulent Spit", -- event 830, spell 1302982
+    ["凌空猛击"] = "Aerial Smash", -- event 831, spell 1303105
+    ["剑刃连击"] = "Blade Combo", -- event 832, spell 268586
+    ["镀金毁灭"] = "Gilded Destruction", -- event 833, spell 1303267
+    ["狩猎跃击"] = "Hunting Leap", -- event 834, spell 269232
+    ["致命咆哮"] = "Deathly Roar", -- event 835, spell 269369
+    ["震地之跃"] = "Quaking Leap", -- event 836, spell 1303327
+    ["野蛮槌击"] = "Savage Maul", -- event 837, spell 1303488
+    ["腐蚀利爪"] = "Caustic Claws", -- event 851, spell 1296310
+    ["怒不可遏"] = "Unbound Ferocity", -- event 863, spell 1296898
+    ["噬灭烈焰"] = "Hungering Pyre", -- event 865, spell 1305421
+    ["冰雹爆裂"] = "Hailburst", -- event 866, spell 396044
+    ["霜风"] = "Chillstorm", -- event 867, spell 372851
+    ["冰霜过载"] = "Frost Overload", -- event 868, spell 373680
+    ["唤醒雏龙"] = "Awaken Whelps", -- event 869, spell 373046
+    ["旋转利斧"] = "Whirling Axes", -- event 870, spell 266206
+    ["斩首之斧"] = "Severing Axe", -- event 871, spell 266231
+    ["翻滚"] = "Barrel Through", -- event 872, spell 266951
+    ["衰弱抽击"] = "Debilitating Backhand", -- event 873, spell 266237
+    ["电弧"] = "Arc Lightning", -- event 874, spell 1305810
+    ["毒性新星"] = "Poison Nova", -- event 875, spell 267273
+    ["元素的召唤"] = "Call of the Elements", -- event 876, spell 267060
+    ["残余丧钟"] = "Residual Toll", -- event 877, spell 1305993
+    ["燃烧腐蚀"] = "Burn Corruption", -- event 878, spell 267639
+    ["埋葬"] = "Entomb", -- event 879, spell 267702
+    ["排干体液"] = "Drain Fluids", -- event 880, spell 267618
+    ["缚焰仪式"] = "Ritual of Blazebinding", -- event 882, spell 372863
+    ["熔火巨石"] = "Molten Boulder", -- event 883, spell 372107
+    ["灼热打击"] = "Searing Blows", -- event 884, spell 372858
+    ["阻断暴雨"] = "Interrupting Cloudburst", -- event 885, spell 381516
+    ["变迁之风"] = "Winds of Change", -- event 887, spell 381517
+    ["风暴猛击"] = "Stormslam", -- event 888, spell 381512
+    ["烈焰喷吐"] = "Inferno Spit", -- event 889, spell 381602
+    ["怒吼火息"] = "Roaring Firebreath", -- event 890, spell 381525
+    ["甩尾"] = "Tail Thrash", -- event 891, spell 265910
+    ["蛇之风"] = "Serpentine Gust", -- event 892, spell 1311987
+    ["卢彻的召唤"] = "Lucre's Call", -- event 893, spell 265923
+    ["鲜血洪流"] = "Blood Torrent", -- event 896, spell 1303230
+    ["血色风暴"] = "Sanguine Storm", -- event 897, spell 1306872
+    ["凋零撕裂"] = "Blighted Sever", -- event 898, spell 1307279
+    ["贪婪践踏"] = "Ravenous Stomp", -- event 899, spell 1307894
+    ["唤醒子嗣"] = "Rouse the Brood", -- event 900, spell 1308356
+    ["鲜肉"] = "Fresh Meat", -- event 901, spell 1307921
+    ["进食狂热"] = "Feeding Frenzy", -- event 902, spell 1307768
+    ["恶臭痛击"] = "Mephitic Thrash", -- event 912, spell 1296301
+    ["剧毒弹幕"] = "Toxic Barrage", -- event 938, spell 1310357
+    ["剧毒萎缩"] = "Toxic Atrophy", -- event 939, spell 1310547
+    ["下潜"] = "Submerge", -- event 949, spell 1292999
+    ["暗影浪潮"] = "Dark Waves", -- event 961, spell 1311923
+    ["觉醒猛击"] = "Awakening Slam", -- event 973, spell 1312146
+    ["刺骨寒霜"] = "Chilling Frost", -- event 976, spell 1313393
+    ["光狂疯乱"] = "Lightcrazed Frenzy", -- event 1001, spell 1237073
+
+    -- Upstream pins this name to spell 1299130 (Burrowing Charge); the zh text
+    -- is the zhCN name of 1299940/1300326, so translate what is displayed.
+    ["复仇猛攻"] = "Vindictive Onslaught", -- event 815, spell 1299130
+    -- Upstream placeholder; spell 1273013 does not exist on live.
+    ["事件371"] = "Event 371", -- event 371, spell 1273013
 }

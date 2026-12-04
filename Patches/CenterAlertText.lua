@@ -1,141 +1,97 @@
 ---@diagnostic disable: undefined-global
 -- Pins center-screen notification text to English at the last possible
--- moment, after the presentation layer's resolver chain
--- (TimelinePresentation:Resolve / ResolveLinkedTextFields /
--- ResolveDefaultCentralText) has pulled from saved DB values, voice
--- triggers, or timer.displayName. The data-layer EncounterData pass
--- can't reach those sources; this is the catch-all display seam.
+-- moment, after upstream's presentation chain (Dispatcher
+-- ResolveCentralDisplayText / ResolveSafeTimerName / FormatText) has
+-- pulled from saved per-spell text, CN preset rule text or
+-- timer.displayName. Locale stores can't reach those sources; this is the
+-- catch-all display seam.
+--
+-- In instances the Blizzard encounter-timeline path hands these entry
+-- points secret spell names (Countdown:Show spec.displayName,
+-- FlashTextMedium:Show text). Those must reach upstream untouched, so
+-- every rewrite goes through ns.TranslateIfNeeded (secret/ASCII → no-op)
+-- and the ns.WrapMethodArgs contract (fail-open, original always called).
 
 local _, ns = ...
 
-local function TranslateString(s)
-    if type(s) ~= "string" or s == "" then return s end
-    local out = ns.Resolver.DisplayText(s)
-    if type(out) == "string" and out ~= "" then return out end
-    return s
+local Copy = ns.Patches.ShallowCopy
+
+-- FlashTextMedium:Show(payload, text, duration): an explicit `text` wins
+-- and payload is then only read for colour/animation flags (and is often
+-- the live timer object), so it is passed by identity; payload.text is
+-- read only when text is nil.
+local function RewriteShow(self, payload, text, duration)
+    if type(text) ~= "nil" then
+        local t = ns.TranslateIfNeeded(text)
+        if t == nil then return false end
+        return true, self, payload, t, duration
+    end
+    if not ns.CanReadTable(payload) then return false end
+    local t = ns.TranslateIfNeeded(payload.text)
+    if t == nil then return false end
+    local clone = Copy(payload)
+    clone.text = t
+    return true, self, clone, text, duration
 end
 
--- ShowCountdown re-fires every 0.1s display tick during combat; translate
--- first and clone only on an actual change (memoized, so the common case
--- after the first tick allocates nothing).
-local function ClonePayloadWithText(payload)
-    if type(payload) ~= "table" then return payload end
-    local newText, newLabel
-    if type(payload.text) == "string" then
-        local t = TranslateString(payload.text)
-        if t ~= payload.text then newText = t end
-    end
-    if type(payload.label) == "string" then
-        local t = TranslateString(payload.label)
-        if t ~= payload.label then newLabel = t end
-    end
-    if newText == nil and newLabel == nil then return payload end
-    local out = {}
-    for k, v in pairs(payload) do out[k] = v end
-    if newText ~= nil then out.text = newText end
-    if newLabel ~= nil then out.label = newLabel end
-    return out
+-- ShowCountdown(payload) builds "<label>{}<suffix>" once; Blizzard's
+-- duration binding repaints the number afterwards.
+local function RewriteShowCountdown(self, payload)
+    if not ns.CanReadTable(payload) then return false end
+    local label = ns.TranslateIfNeeded(payload.label)
+    local suffix = ns.TranslateIfNeeded(payload.suffix)
+    if label == nil and suffix == nil then return false end
+    local clone = Copy(payload)
+    if label ~= nil then clone.label = label end
+    if suffix ~= nil then clone.suffix = suffix end
+    return true, self, clone
 end
 
--- FlashText:Show / FlashTextMedium:Show: explicit `text` arg wins,
--- otherwise payload.text (medium only).
-local function WrapShow(target, scopeKey)
-    if type(target) ~= "table" or type(target.Show) ~= "function" then return end
-    if ns.IsMarked("CenterAlert", scopeKey .. ":Show") then return end
-    local original = target.Show
-    target.Show = function(self, payload, text, duration, ...)
-        local newText = text
-        if type(text) == "string" then
-            newText = TranslateString(text)
-        end
-        local newPayload = ClonePayloadWithText(payload)
-        return original(self, newPayload, newText, duration, ...)
-    end
-    ns.Mark("CenterAlert", scopeKey .. ":Show")
-end
-
--- ShowCountdown drives per-tick "<label> <time>" repaints.
-local function WrapShowCountdown(target, scopeKey)
-    if type(target) ~= "table" or type(target.ShowCountdown) ~= "function" then return end
-    if ns.IsMarked("CenterAlert", scopeKey .. ":ShowCountdown") then return end
-    local original = target.ShowCountdown
-    target.ShowCountdown = function(self, payload, ...)
-        return original(self, ClonePayloadWithText(payload), ...)
-    end
-    ns.Mark("CenterAlert", scopeKey .. ":ShowCountdown")
-end
-
--- ShowHealthEntries(entries): center-screen health-threshold text; each
--- entry.text comes from boss-preset rule data, zh in CN presets. Entries
--- are cloned so upstream rule tables are never mutated.
-local function WrapShowHealthEntries(target, scopeKey)
-    if type(target) ~= "table" or type(target.ShowHealthEntries) ~= "function" then return end
-    if ns.IsMarked("CenterAlert", scopeKey .. ":ShowHealthEntries") then return end
-    local original = target.ShowHealthEntries
-    -- Re-fires on a 0.5s ticker; clone lazily, only when a text changed.
-    target.ShowHealthEntries = function(self, entries, ...)
-        if type(entries) == "table" then
-            local cloned
-            for i = 1, #entries do
-                local entry = entries[i]
-                if type(entry) == "table" and type(entry.text) == "string" then
-                    local translated = TranslateString(entry.text)
-                    if translated ~= entry.text then
-                        local copy = {}
-                        for k, v in pairs(entry) do copy[k] = v end
-                        copy.text = translated
-                        if not cloned then
-                            cloned = {}
-                            for j = 1, #entries do cloned[j] = entries[j] end
-                        end
-                        cloned[i] = copy
-                    end
-                end
+-- ShowHealthEntries(source) keeps `source` as its live entry list; the
+-- caller rebuilds it every tick, so a lazily cloned list is equivalent.
+local function RewriteShowHealthEntries(self, source)
+    if not ns.CanReadTable(source) then return false end
+    local cloned
+    for i = 1, #source do
+        local entry = source[i]
+        if ns.CanReadTable(entry) then
+            local t = ns.TranslateIfNeeded(entry.text)
+            if t ~= nil then
+                if not cloned then cloned = Copy(source) end
+                local copy = Copy(entry)
+                copy.text = t
+                cloned[i] = copy
             end
-            if cloned then entries = cloned end
         end
-        return original(self, entries, ...)
     end
-    ns.Mark("CenterAlert", scopeKey .. ":ShowHealthEntries")
+    if not cloned then return false end
+    return true, self, cloned
 end
 
 -- Countdown:Show(spec): spec.displayName is the row label.
-local function WrapCountdownShow(target, scopeKey)
-    if type(target) ~= "table" or type(target.Show) ~= "function" then return end
-    if ns.IsMarked("CenterAlert", scopeKey .. ":Show") then return end
-    local original = target.Show
-    target.Show = function(self, spec, ...)
-        local newSpec = spec
-        if type(spec) == "table" and type(spec.displayName) == "string" then
-            local translated = TranslateString(spec.displayName)
-            if translated ~= spec.displayName then
-                local cloned = {}
-                for k, v in pairs(spec) do cloned[k] = v end
-                cloned.displayName = translated
-                newSpec = cloned
-            end
-        end
-        return original(self, newSpec, ...)
-    end
-    ns.Mark("CenterAlert", scopeKey .. ":Show")
+local function RewriteCountdownShow(self, spec)
+    if not ns.CanReadTable(spec) then return false end
+    local t = ns.TranslateIfNeeded(spec.displayName)
+    if t == nil then return false end
+    local clone = Copy(spec)
+    clone.displayName = t
+    return true, self, clone
 end
 
 local function ApplyWraps()
-    if type(_G.ExBoss) ~= "table" or type(_G.ExBoss.UI) ~= "table" then return end
-    local UI = _G.ExBoss.UI
-    if type(UI.FlashText) == "table" then
-        WrapShow(UI.FlashText, "FlashText")
-        WrapShowCountdown(UI.FlashText, "FlashText")
-    end
-    if type(UI.FlashTextMedium) == "table" then
-        WrapShow(UI.FlashTextMedium, "FlashTextMedium")
-        WrapShowCountdown(UI.FlashTextMedium, "FlashTextMedium")
-        WrapShowHealthEntries(UI.FlashTextMedium, "FlashTextMedium")
+    local UI = _G.ExBoss and _G.ExBoss.UI
+    if type(UI) ~= "table" then return end
+    local n = 0
+    local medium = UI.FlashTextMedium
+    if type(medium) == "table" then
+        if ns.WrapMethodArgs("CenterAlert:FlashTextMedium.Show", medium, "Show", RewriteShow) then n = n + 1 end
+        if ns.WrapMethodArgs("CenterAlert:FlashTextMedium.ShowCountdown", medium, "ShowCountdown", RewriteShowCountdown) then n = n + 1 end
+        if ns.WrapMethodArgs("CenterAlert:FlashTextMedium.ShowHealthEntries", medium, "ShowHealthEntries", RewriteShowHealthEntries) then n = n + 1 end
     end
     if type(UI.Countdown) == "table" then
-        WrapCountdownShow(UI.Countdown, "Countdown")
+        if ns.WrapMethodArgs("CenterAlert:Countdown.Show", UI.Countdown, "Show", RewriteCountdownShow) then n = n + 1 end
     end
-    ns.Log("CenterAlert: wrapped FlashText / FlashTextMedium / Countdown display entry points")
+    if n > 0 then ns.Log("CenterAlert: wrapped " .. n .. " FlashTextMedium / Countdown display entry points") end
 end
 
 ns.OnAddonLoaded("exboss", ApplyWraps)

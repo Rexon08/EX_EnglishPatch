@@ -1,426 +1,329 @@
 ---@diagnostic disable: undefined-global
--- Some source files capture localized strings into file-local tables
--- before this addon loads, so the locale-store patches can't reach them.
--- Repaint named addon-owned roots after their render methods run.
--- Event-driven, bounded by known roots, and skips EditBoxes.
+-- Display-layer safety net for settings-panel text that upstream leaves in
+-- Chinese: raw literals that bypass L[...], and on a zh client every string
+-- upstream resolved in the client language (module browser, tab labels,
+-- page captions). On an enUS client upstream's own locale already yields
+-- English for almost everything, so this pass usually changes nothing and
+-- pure-ASCII text is skipped before any translation call.
+--
+-- Scope rules live in UI/WatchSetText.lua (ns.UI.Scope): settings roots
+-- only, renderer/runtime pools pruned, EditBoxes skipped, secrets never
+-- inspected, nothing in combat.
+--
+--   * Non-pooled settings FontStrings get a SetText watcher so text that
+--     upstream sets later (status lines, selection captions) is translated
+--     before upstream measures it. The watcher re-checks scope on every
+--     fire, so a FontString that leaves the panel tree is left alone.
+--   * FontStrings inside settings-widget pool leases are repainted once per
+--     walk and never hooked: the lease ends and the object is re-dressed by
+--     upstream on its next acquire.
+--
+-- Walks are triggered by navigation entry points (post-wrapped with
+-- ns.HookMethodPost — renders can run inside ExwindFrameTask coroutines),
+-- by Page:RelayoutPrototype (the tail of BossPage/TrashCDPage background
+-- builds) and by a short settle schedule for builds that end in private
+-- functions. A walk is chunked across frames, coalesced (one job at a
+-- time) and aborted on entering combat.
 
 local _, ns = ...
 
-local MAX_DEPTH = 10
+local Scope = ns.UI.Scope
+
+local MAX_DEPTH = 24
+-- Background builds (ExwindFrameTask, 6 ms/frame) can finish after the
+-- navigation call returns; one tail pass catches early finishers and one
+-- catches long lists. Deterministic build-tail hooks cover the big pages.
+local SETTLE_DELAYS = { 0.5, 2.0 }
+-- A walk is chunked so a page with thousands of regions never costs one
+-- frame more than this; upstream renders with its own 6 ms budget.
+local STEP_UNITS = 400
+local STEP_BUDGET_MS = 1.5
 
 local function Translate(text)
-    if type(text) ~= "string" or text == "" then return text, false end
     if type(ns.TranslateDisplayText) ~= "function" then return text, false end
     return ns.TranslateDisplayText(text)
 end
 
-local function SafeCall(obj, method, ...)
-    if type(obj) ~= "table" or type(obj[method]) ~= "function" then return nil end
-    local ok, result = pcall(obj[method], obj, ...)
-    if ok then return result end
-    return nil
+local function IsSettingsOwned(obj)
+    return Scope.Classify(obj) == "settings"
 end
 
-local function ObjectType(obj)
-    return SafeCall(obj, "GetObjectType")
+local function FontPass(fs)
+    local visitor = ns.UI.SettingsFontVisitor
+    if type(visitor) == "function" then pcall(visitor, fs) end
 end
 
-local function IsEditBox(obj)
-    if type(obj) ~= "table" then return false end
-    if ObjectType(obj) == "EditBox" then return true end
-    if type(obj.IsObjectType) == "function" then
-        local ok, result = pcall(obj.IsObjectType, obj, "EditBox")
-        if ok and result == true then return true end
-    end
-    return false
-end
-
-local function IsUnderEditBox(obj)
-    local parent = SafeCall(obj, "GetParent")
-    local depth = 0
-    while parent and depth < 6 do
-        if IsEditBox(parent) then return true end
-        parent = SafeCall(parent, "GetParent")
-        depth = depth + 1
-    end
-    return false
-end
-
-local function ResizeTabButton(button)
-    if type(button) ~= "table" then return end
-    local name = SafeCall(button, "GetName")
-    if type(name) == "string"
-       and name:find("^ExBoss_MainPanelTab")
-       and type(PanelTemplates_TabResize) == "function" then
-        pcall(PanelTemplates_TabResize, button, 0)
-    end
-    if ns.GetDB and ns.GetDB().fitWidths and type(ns.UI_FitButton) == "function" then
-        ns.UI_FitButton(button, { padding = 18, maxWidth = 260 })
-    end
-end
-
-local function ResizeIfButton(target)
-    if ObjectType(target) == "Button" then
-        ResizeTabButton(target)
-    end
-end
-
-local function PatchObjectText(obj, label)
-    if type(obj) ~= "table" then return end
-    -- An already-hooked FontString self-syncs via its SetText hook;
-    -- only walk new ones.
-    if obj._eb_walked then return end
-    local installed = ns.UI.WatchSetText(obj, Translate, {
-        scopeKey       = "TextReplacement",
-        runSafeLabel   = label,
-        skipEditBoxes  = true,
-        checkAncestors = true,
-        afterApply     = ResizeIfButton,
-    })
-    if installed then obj._eb_walked = true end
-end
-
-local function PatchRegions(root, label)
-    if type(root) ~= "table" or type(root.GetRegions) ~= "function" then return end
-    local regions = { root:GetRegions() }
-    for i = 1, #regions do
-        local region = regions[i]
-        if ObjectType(region) == "FontString" then
-            PatchObjectText(region, label)
-        end
-    end
-end
-
-local function PatchRoot(root, depth)
-    if type(root) ~= "table" or depth < 0 then return end
-    if IsEditBox(root) then return end
-
-    PatchObjectText(root, "TextReplacement.Frame")
-    PatchRegions(root, "TextReplacement.Region")
-
-    if type(root.GetChildren) ~= "function" then return end
-    local children = { root:GetChildren() }
-    for i = 1, #children do
-        PatchRoot(children[i], depth - 1)
-    end
-end
-
-local function AddRoot(roots, seen, root)
-    if type(root) ~= "table" then return end
-    if seen[root] then return end
-    seen[root] = true
-    roots[#roots + 1] = root
-end
-
-local function AddScrollChild(roots, seen, scroll)
-    if type(scroll) ~= "table" or type(scroll.GetScrollChild) ~= "function" then return end
-    AddRoot(roots, seen, scroll:GetScrollChild())
-end
-
-local function CollectKnownRoots()
-    local roots, seen = {}, {}
-
-    local panel = _G.ExBoss and _G.ExBoss.UI and _G.ExBoss.UI.Panel or nil
-    AddRoot(roots, seen, _G.ExBoss_MainPanel)
-    if type(panel) == "table" then
-        AddRoot(roots, seen, panel._frame)
-        AddRoot(roots, seen, panel.leftFrame)
-        AddRoot(roots, seen, panel.contentFrame)
-    end
-
-    local EXUI = _G.ExwindTools and _G.ExwindTools.UI or nil
-    if type(EXUI) == "table" then
-        AddRoot(roots, seen, EXUI.MainFrame)
-        AddRoot(roots, seen, EXUI.LeftPanel)
-        AddRoot(roots, seen, EXUI.RightPanel)
-        AddRoot(roots, seen, EXUI.ActivePageFrame)
-        AddRoot(roots, seen, EXUI.ModuleScrollChild)
-    end
-
-    local EXSP = _G.EXSP
-    if type(EXSP) == "table" then
-        AddRoot(roots, seen, EXSP.MainFrame)
-        AddRoot(roots, seen, EXSP.NPCInfoPanel)
-        AddScrollChild(roots, seen, EXSP.MobScroll)
-        AddScrollChild(roots, seen, EXSP.SpellScroll)
-    end
-
-    return roots
-end
-
-local function TranslateKnownRoots()
-    local roots = CollectKnownRoots()
-    for i = 1, #roots do
-        PatchRoot(roots[i], MAX_DEPTH)
-    end
-end
-
-local function AnyKnownRootVisible()
-    local roots = CollectKnownRoots()
-    for i = 1, #roots do
-        local shown = SafeCall(roots[i], "IsVisible")
-        if shown == nil then shown = SafeCall(roots[i], "IsShown") end
-        if shown == true then return true end
-    end
-    return false
-end
-
--- Per-frame debounce: a single panel show fires Show + Toggle + SetTab +
--- page Render in quick succession; coalesce into one walk.
-local _knownPending = nil
-local _rootPending = nil
-
-local function ScheduleKnown(reason)
-    if _knownPending then
-        _knownPending = reason or _knownPending
-        return
-    end
-    _knownPending = reason or "known"
-    if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(0, function()
-            local r = _knownPending
-            _knownPending = nil
-            ns.RunSafe("TextReplacement:" .. tostring(r), TranslateKnownRoots)
-        end)
-    else
-        local r = _knownPending
-        _knownPending = nil
-        ns.RunSafe("TextReplacement:" .. tostring(r), TranslateKnownRoots)
-    end
-end
-
-local function ScheduleRoot(root, reason)
-    if type(root) ~= "table" then return end
-    if not _rootPending then _rootPending = {} end
-    if _rootPending[root] then return end
-    _rootPending[root] = reason or "root"
-    if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(0, function()
-            local r = _rootPending and _rootPending[root]
-            if _rootPending then _rootPending[root] = nil end
-            if r then
-                ns.RunSafe("TextReplacement:" .. tostring(r), function()
-                    PatchRoot(root, MAX_DEPTH)
-                end)
-            end
-        end)
-    else
-        local r = _rootPending[root]
-        _rootPending[root] = nil
-        ns.RunSafe("TextReplacement:" .. tostring(r), function()
-            PatchRoot(root, MAX_DEPTH)
-        end)
-    end
-end
-
-local function TranslateRootLater(root, reason)
-    ScheduleRoot(root, reason)
-end
-
-local function TranslateKnownRootsLater(reason)
-    ScheduleKnown(reason)
-end
-
--- Grid/page render methods can run inside LibAsync coroutines and yield
--- per item; hooksecurefunc's C frame would kill those yields ("attempt to
--- yield across metamethod/C-call boundary") and leave the settings area
--- empty. HookMethodPost is a pure-Lua wrapper, transparent to yields.
-local function HookMethod(scope, owner, method, callback)
-    local markKey = tostring(scope) .. "." .. tostring(method)
-    if ns.IsMarked("TextReplacement", markKey) then return false end
-    if not ns.HookMethodPost("TextReplacement:" .. markKey, owner, method, callback) then
-        return false
-    end
-    ns.Mark("TextReplacement", markKey)
-    return true
-end
-
-local function HookExwindTools()
-    local EXUI = _G.ExwindTools and _G.ExwindTools.UI or nil
-    if type(EXUI) ~= "table" then return 0 end
-
-    local count = 0
-    local function schedule()
-        TranslateKnownRootsLater("ExwindTools")
-    end
-
-    if HookMethod("ExwindTools", EXUI, "RefreshContent", schedule) then count = count + 1 end
-    if HookMethod("ExwindTools", EXUI, "RefreshContentKeepModuleScroll", schedule) then count = count + 1 end
-    if HookMethod("ExwindTools", EXUI, "ShowModuleSettingsPage", schedule) then count = count + 1 end
-    return count
-end
-
-local function HookGrid()
-    local Grid = _G.ExwindGrid
-    if type(Grid) ~= "table" then return 0 end
-
-    if HookMethod("ExwindGrid", Grid, "Render", function(_, container)
-        TranslateRootLater(container, "Grid")
-    end) then
-        return 1
-    end
-    return 0
-end
-
-local function HookPanelPage(pageName, page)
-    if type(page) ~= "table" then return 0 end
-    local count = 0
-    local function schedule()
-        TranslateKnownRootsLater(pageName)
-    end
-
-    for _, method in ipairs({
-        "Render",
-        "Refresh",
-        "RefreshSpellUI",
-        "RefreshSelectedSpell",
-        "RenderSettingsGrid",
-        "SetSelectedKey",
-    }) do
-        if HookMethod(pageName, page, method, schedule) then count = count + 1 end
-    end
-    return count
-end
-
--- The EXSP M+ Spell Details panel is built lazily by /EXSP, so frames
--- don't exist at LOGIN/PEW. Hook the public refresh entry points so the
--- known-roots walk re-fires once the panel is built.
-local function HookEXSP()
-    if type(hooksecurefunc) ~= "function" then return 0 end
-    local count = 0
-    if type(_G.EXSP_RefreshMobList) == "function"
-       and not ns.IsMarked("TextReplacement", "EXSP.RefreshMobList") then
-        hooksecurefunc("EXSP_RefreshMobList", function()
-            TranslateKnownRootsLater("EXSP.RefreshMobList")
-        end)
-        ns.Mark("TextReplacement", "EXSP.RefreshMobList")
-        count = count + 1
-    end
-    if type(_G.EXSP_RefreshRightPanel) == "function"
-       and not ns.IsMarked("TextReplacement", "EXSP.RefreshRightPanel") then
-        hooksecurefunc("EXSP_RefreshRightPanel", function()
-            TranslateKnownRootsLater("EXSP.RefreshRightPanel")
-        end)
-        ns.Mark("TextReplacement", "EXSP.RefreshRightPanel")
-        count = count + 1
-    end
-    return count
-end
-
--- Some display modules create UIParent-parented Edit-Mode anchor frames
--- whose caption is a raw zh literal (ExBoss IconAlert's "[Icon]" tag),
--- outside every panel root above. Repaint them when Edit Mode refreshes;
--- the module's SetEditMode callback ensures the frame exists by then.
-local EDITMODE_ANCHOR_FRAMES = {
-    "ExBoss_IconAlertAnchor",
+local WATCH_OPTS = {
+    scopeKey   = "TextReplacement",
+    guard      = IsSettingsOwned,
+    afterApply = FontPass,
 }
 
-local function TranslateEditModeAnchors()
-    for i = 1, #EDITMODE_ANCHOR_FRAMES do
-        local frame = rawget(_G, EDITMODE_ANCHOR_FRAMES[i])
-        if type(frame) == "table" then
-            TranslateRootLater(frame, "EditModeAnchor")
+-- pooled: inside a settings-widget pool lease. Those objects are repainted
+-- once per visit and get no hook and no font change — the lease ends and
+-- upstream re-dresses the object on its next Acquire.
+local function VisitText(fs, pooled)
+    if pooled then
+        Scope.Repaint(fs, Translate)
+        return
+    end
+    if ns.UI.WatchSetText(fs, Translate, WATCH_OPTS) then
+        -- installed; the watcher repainted after its own scope check
+    elseif ns.UI.HasWatchSetText(fs, "TextReplacement") then
+        -- Already watched: SetFormattedText bypasses the SetText hook, so
+        -- the walk still repaints — after the same live scope check.
+        Scope.Repaint(fs, Translate, FontPass, IsSettingsOwned)
+    end
+    if ns.UI.SettingsFontActive and ns.UI.SettingsFontActive() then FontPass(fs) end
+end
+
+local function IsShown(frame)
+    local shown = Scope.SafeMethod(frame, "IsVisible")
+    if shown == nil then shown = Scope.SafeMethod(frame, "IsShown") end
+    return shown == true
+end
+
+local _deferredByCombat = false
+local HookTextureBrowser -- defined with the other triggers below
+
+local function VisibleRoots()
+    local roots, out = Scope.CollectRoots(), {}
+    for i = 1, #roots do
+        if IsShown(roots[i]) then out[#out + 1] = roots[i] end
+    end
+    return out
+end
+
+local function After(delay, fn)
+    if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
+        C_Timer.After(delay, fn)
+        return true
+    end
+    return false
+end
+
+local function Clock()
+    return type(debugprofilestop) == "function" and debugprofilestop() or nil
+end
+
+-- At most one walk job at a time; requests arriving while it runs set
+-- `_dirty` and are served by one follow-up walk.
+local _job, _dirty = nil, false
+local StepJob
+
+local function StartJob()
+    if not (ns.IsEnabled and ns.IsEnabled()) then return end
+    if Scope.InCombat() then _deferredByCombat = true return end
+    if _job then _dirty = true return end
+    pcall(HookTextureBrowser)
+    Scope.InvalidateRoots()
+    local roots = VisibleRoots()
+    if #roots == 0 then return end
+    _job = Scope.NewWalk(roots, VisitText, MAX_DEPTH)
+    StepJob()
+end
+
+StepJob = function()
+    local job = _job
+    if not job then return end
+    if Scope.InCombat() then
+        _job, _deferredByCombat = nil, true
+        return
+    end
+    local t0, done = Clock(), false
+    local ok, err = pcall(function()
+        if not t0 then
+            done = job:Step(STEP_UNITS)
+            return
         end
+        repeat
+            done = job:Step(64)
+        until done or (Clock() - t0) >= STEP_BUDGET_MS
+    end)
+    if not ok then
+        ns.Warn("TextReplacement walk: " .. tostring(err))
+        done = true
+    end
+    if not done and After(0, StepJob) then return end
+    if not done then
+        -- No timer API: finish synchronously rather than leave a half walk.
+        pcall(job.Step, job, math.huge)
+    end
+    _job = nil
+    if _dirty then
+        _dirty = false
+        StartJob()
     end
 end
 
--- 12.1 moved Edit Mode off ExwindTools onto the shared ExwindCore UI
--- object (ExwindTools.UI); anchor frames are built when the overlay opens.
-local function HookEditMode()
-    local ui = _G.ExwindTools and _G.ExwindTools.UI or nil
-    if type(ui) ~= "table" then return 0 end
+-- Synchronous full walk (tests, probes). Not used on the live path.
+local function RunWalk()
+    if not (ns.IsEnabled and ns.IsEnabled()) then return 0 end
+    if Scope.InCombat() then _deferredByCombat = true return 0 end
+    pcall(HookTextureBrowser)
+    Scope.InvalidateRoots()
+    local roots = VisibleRoots()
+    local job = Scope.NewWalk(roots, VisitText, MAX_DEPTH)
+    job:Step(math.huge)
+    return #roots, job.visits
+end
+
+local _walkPending = false
+local _settleGen = 0
+
+local function RequestWalkNow()
+    if _walkPending then return end
+    _walkPending = true
+    if not After(0, function()
+        _walkPending = false
+        StartJob()
+    end) then
+        _walkPending = false
+        StartJob()
+    end
+end
+
+-- Navigation trigger: next-frame walk plus a settle tail; a newer request
+-- supersedes the tail of an older one.
+local function RequestWalk()
+    Scope.InvalidateRoots()
+    _settleGen = _settleGen + 1
+    local gen = _settleGen
+    RequestWalkNow()
+    for i = 1, #SETTLE_DELAYS do
+        After(SETTLE_DELAYS[i], function()
+            if gen == _settleGen then StartJob() end
+        end)
+    end
+end
+
+-- Completion signal from a background build: one coalesced walk, no
+-- settle tail. Relayout methods also fire on resize, so this is debounced.
+local _quickPending = false
+local function RequestQuickWalk()
+    if _quickPending then return end
+    _quickPending = true
+    if not After(0.05, function()
+        _quickPending = false
+        StartJob()
+    end) then
+        _quickPending = false
+        StartJob()
+    end
+end
+
+local function HookMethod(scope, owner, method, callback)
+    if type(owner) ~= "table" or type(owner[method]) ~= "function" then return 0 end
+    local markKey = tostring(scope) .. "." .. tostring(method)
+    if ns.IsMarked("TextReplacement", markKey) then return 0 end
+    if not ns.HookMethodPost("TextReplacement:" .. markKey, owner, method, callback or RequestWalk) then
+        return 0
+    end
+    ns.Mark("TextReplacement", markKey)
+    return 1
+end
+
+-- Navigation entry points: they may only start an ExwindFrameTask and
+-- return before it draws, hence the settle tail of RequestWalk.
+local PAGE_METHODS = {
+    "Render",
+    "RefreshSpellUI",
+    "RefreshSelectedSpell",
+    "RefreshSpellList",
+    "SetSelectedKey",
+}
+
+-- Called through the page table at the end of a background build
+-- (BossPage spell cards, TrashCDPage spell list Finalize). ExwindFrameTask
+-- itself exposes no completion callback, so this is the only deterministic
+-- "build finished" signal upstream offers.
+local PAGE_BUILD_TAILS = {
+    "RelayoutPrototype",
+}
+
+-- The texture browser is a standalone settings window built lazily on
+-- first open; once it exists, its own OnShow is the trigger. HookScript
+-- appends to an addon-owned, settings-only frame and replaces nothing.
+local _browserHooked = false
+HookTextureBrowser = function()
+    if _browserHooked then return 0 end
+    local window = rawget(_G, "ExwindTextureBrowserWindow")
+    if type(window) ~= "table" or type(window.HookScript) ~= "function" then return 0 end
+    if not pcall(window.HookScript, window, "OnShow", RequestWalk) then return 0 end
+    _browserHooked = true
+    return 1
+end
+
+local function HookExwind()
+    local ET = _G.ExwindTools
+    if type(ET) ~= "table" then return 0 end
     local count = 0
-    for _, method in ipairs({
-        "ToggleEditMode",
-        "SetEditModeOverlayVisible",
-        "RefreshEditModeControlPanel",
-    }) do
-        if HookMethod("ExwindTools.EditMode", ui, method, TranslateEditModeAnchors) then
-            count = count + 1
-        end
+    local EXUI = ET.UI
+    if type(EXUI) == "table" then
+        count = count + HookMethod("ExwindTools.UI", EXUI, "RefreshContent")
+        count = count + HookMethod("ExwindTools.UI", EXUI, "ShowModuleSettingsPage")
+        count = count + HookMethod("ExwindTools.UI", EXUI, "OpenTexturePicker", function()
+            HookTextureBrowser()
+            RequestWalk()
+        end)
+    end
+    count = count + HookTextureBrowser()
+    local unified = ET.UnifiedPanel
+    if type(unified) == "table" then
+        count = count + HookMethod("ExwindTools.UnifiedPanel", unified, "Show")
+        count = count + HookMethod("ExwindTools.UnifiedPanel", unified, "SelectProvider")
     end
     return count
 end
 
+-- Iterates the live page roster instead of a hard-coded list so pages
+-- upstream adds or removes need no change here.
 local function HookExBoss()
-    local panel = _G.ExBoss and _G.ExBoss.UI and _G.ExBoss.UI.Panel or nil
+    local EB = _G.ExBoss
+    local panel = type(EB) == "table" and type(EB.UI) == "table" and EB.UI.Panel or nil
     if type(panel) ~= "table" then return 0 end
-
     local count = 0
-    local function schedule()
-        TranslateKnownRootsLater("ExBoss.Panel")
+    count = count + HookMethod("ExBoss.Panel", panel, "Show")
+    count = count + HookMethod("ExBoss.Panel", panel, "Toggle")
+    count = count + HookMethod("ExBoss.Panel", panel, "SetTab")
+    for key, page in pairs(panel) do
+        if type(key) == "string" and key:find("Page$") and type(page) == "table" then
+            for i = 1, #PAGE_METHODS do
+                count = count + HookMethod("ExBoss." .. key, page, PAGE_METHODS[i])
+            end
+            for i = 1, #PAGE_BUILD_TAILS do
+                count = count + HookMethod("ExBoss." .. key, page, PAGE_BUILD_TAILS[i], RequestQuickWalk)
+            end
+        end
     end
-
-    if HookMethod("ExBoss.Panel", panel, "Show", schedule) then count = count + 1 end
-    if HookMethod("ExBoss.Panel", panel, "Toggle", schedule) then count = count + 1 end
-    if HookMethod("ExBoss.Panel", panel, "SetTab", schedule) then count = count + 1 end
-
-    for _, pageName in ipairs({
-        "HomePage",
-        "VoicePackPage",
-        "BossPage",
-        "TrashCDPage",
-        "GlobalSettingsPage",
-        "GeneralOverviewPage",
-        "BatchEditPage",
-        "CastProgressBarPage",
-        "TimerBarPage",
-        "RingProgressPage",
-        "FlashTextMediumPage",
-        "CountdownPage",
-        "BunBarPage",
-        "ImportExportPage",
-        "CountdownVoicePage",
-        "ExtraShieldBarPage",
-        "GlobalTrashCDPage",
-        "IconAlertPage",
-        "InterruptTrackerPage",
-        "MythicCastPage",
-        "TargetAlertPage",
-        "ToolsPage",
-    }) do
-        count = count + HookPanelPage("ExBoss." .. pageName, panel[pageName])
-    end
-
     return count
 end
 
 local function InstallHooks()
-    if ns.IsMarked("UI", "TextReplacement") then
-        TranslateKnownRootsLater("refresh")
-        return
-    end
-
-    local count = 0
-    count = count + HookExwindTools()
-    count = count + HookGrid()
-    count = count + HookExBoss()
-    count = count + HookEXSP()
-    count = count + HookEditMode()
-
+    if not (ns.IsEnabled and ns.IsEnabled()) then return end
+    local count = HookExwind() + HookExBoss()
     if count > 0 then
-        ns.Mark("UI", "TextReplacement")
-        ns.Log("UI: text replacement hooks installed (" .. tostring(count) .. " methods)")
+        ns.Log("UI: text replacement triggers installed (" .. tostring(count) .. " methods)")
     end
-    TranslateKnownRootsLater("initial")
+    RequestWalk()
 end
 
 ns.OnAddonLoaded("exwindcore", InstallHooks)
-ns.OnAddonLoaded("exwindtools", InstallHooks)
 ns.OnAddonLoaded("exboss", InstallHooks)
 ns.OnPlayerLogin(InstallHooks)
 ns.OnPlayerEnteringWorld(function(firstPEW)
     if firstPEW then InstallHooks() end
 end)
 ns.OnRegenEnabled(function()
-    -- Hidden panels are re-walked by their Show/Toggle/Render hooks on next
-    -- open; only a panel left visible through combat needs the catch-up walk.
-    if AnyKnownRootVisible() then
-        TranslateKnownRootsLater("postCombat")
+    if _deferredByCombat or #VisibleRoots() > 0 then
+        _deferredByCombat = false
+        RequestWalk()
     end
 end)
 
 ns.UI.TextReplacementHooks = {
-    TranslateKnownRoots = TranslateKnownRoots,
-    PatchRoot = PatchRoot,
+    InstallHooks = InstallHooks,
+    RunWalk      = RunWalk,
+    RequestWalk  = RequestWalk,
+    VisitText    = VisitText,
 }

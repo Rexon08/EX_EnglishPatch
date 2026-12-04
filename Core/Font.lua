@@ -1,8 +1,9 @@
 ---@diagnostic disable: undefined-global
--- Resolves a single UI font path used to repaint the upstream Boss/Tools
--- panels. Why: ExwindCore picks AR ZhongkaiGBK as MAIN_FONT on non-CJK
--- clients when LibSharedMedia is present, which renders Latin glyphs in a
--- thinner CJK design and makes translated labels look mismatched.
+-- Resolves the Latin font path for the opt-in settings-panel font pass
+-- (Patches/FontEnforce.lua). Why: ExwindCore picks AR ZhongkaiGBK as
+-- MAIN_FONT on enUS clients when LibSharedMedia has it, which renders Latin
+-- glyphs in a thinner CJK design. Nothing probes or loads a font unless
+-- that pass is enabled.
 --
 -- Resolution order — first path that SetFont accepts wins:
 --   1. bundled  Interface\AddOns\EX_EnglishPatch\Fonts\Expressway.TTF

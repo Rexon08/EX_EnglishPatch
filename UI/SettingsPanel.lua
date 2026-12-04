@@ -1,6 +1,7 @@
 ---@diagnostic disable: undefined-global
 -- Registers the Settings category with the master enable + a few
--- translation-quality toggles, via the 11.0/12.0 Settings API.
+-- translation-quality toggles, via the 11.0/12.0 Settings API (signatures
+-- checked against the 12.1.7 Blizzard_Settings_Shared source).
 
 local _, ns = ...
 
@@ -64,39 +65,40 @@ local function BuildPanel()
     end
 
     RegisterCheckbox(category,
-        "Enable English overlay",
-        "Master switch. When off, the addon stops translating on the next /reload.",
+        "Enable English overlay (requires /reload)",
+        "Master switch for every translation this addon applies. Turning it on or off takes full effect only after /reload.",
         "enabled", true)
 
-    RegisterCheckbox(category,
-        "Resize widgets to fit English",
-        "Adjust label widths on supported pages so longer English text does not clip.",
-        "fitWidths", true)
-
-    RegisterCheckbox(category,
-        "Show English voice labels",
-        "Offer English aliases in voice-label pickers. Existing Chinese-saved selections keep playing.",
-        "voiceLabelsEnglish", true)
+    local fontSetting = RegisterCheckbox(category,
+        "Latin font in EX settings panels",
+        "Render EXBoss / Exwind settings-panel text in a Latin font instead of the CJK face ExwindCore picks. Settings panels only; combat displays always keep their configured fonts. Turning it on applies the next time a settings page opens or refreshes; turning it off restores the original fonts right away (after combat ends, if you are in combat).",
+        "forceLatinFont", false)
+    if fontSetting then
+        fontSetting:SetValueChangedCallback(function(_, value)
+            ns.GetDB().forceLatinFont = value and true or false
+            if not value and type(ns.Patches.RevertSettingsFonts) == "function" then
+                ns.Patches.RevertSettingsFonts()
+            end
+        end)
+    end
 
     Settings.RegisterAddOnCategory(category)
     ns._settingsCategory = category
 end
 
-ns.OnPlayerLogin(BuildPanel)
+-- Registered even when the patch is disabled: the master checkbox here is
+-- the only way back on. The panel only touches EX_EnglishPatchDB.
+ns.OnPlayerLoginAlways(BuildPanel)
 
 function ns.OpenSettings()
     if type(Settings) ~= "table" then return false end
     if type(Settings.OpenToCategory) ~= "function" then return false end
     if not ns._settingsCategory then return false end
-    -- OpenToCategory accepts either the category or its ID depending on
-    -- the client build; try ID first, then fall back to the object.
-    local id
-    if type(ns._settingsCategory.GetID) == "function" then
-        id = ns._settingsCategory:GetID()
-    end
-    local ok = id ~= nil and pcall(Settings.OpenToCategory, id)
-    if not ok then pcall(Settings.OpenToCategory, ns._settingsCategory) end
-    return true
+    -- 12.1.7 OpenToCategory takes the category ID only.
+    if type(ns._settingsCategory.GetID) ~= "function" then return false end
+    local id = ns._settingsCategory:GetID()
+    if id == nil then return false end
+    return (pcall(Settings.OpenToCategory, id))
 end
 
 -- Global entry point invoked by the TOC's AddonCompartmentFunc.

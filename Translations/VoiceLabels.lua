@@ -1,7 +1,16 @@
 ---@diagnostic disable: undefined-global
--- zh voice label → short English label. Each English label is registered
--- as an LSM alias for the same sound file, so configs that stored the
--- zh label still play correctly.
+-- zh voice label → short English label, display only: it feeds the
+-- DisplayText dictionary, nothing else. Sound files stay keyed by the zh
+-- label in upstream's manifest, so these values must never be written
+-- back into a picker or a saved config.
+--
+-- 2026-12-04: only 31 rows are labels of the current manifest
+-- (EXBoss/ExBossVoice/GeneratedVoicePackManifest.lua, unchanged since
+-- v26.9.15); upstream's EXBOSS-Locale enUS covers the manifest's other
+-- labels. The remaining rows are labels from earlier packs / presets
+-- (EXBOSS-EXWIND Labels.lua v26.5.24, TrashCDPreset) that a user's saved
+-- EXBoss config can still hold, and the English values are what the
+-- pre-1.2.0 label picker may already have stored — so none were pruned.
 
 local _, ns = ...
 
@@ -233,18 +242,3 @@ ns.Translations.VoicePackNames = {
     ["EXWIND(\233\187\152\232\174\164)"] = "EXWIND (Default)",
     ["\232\139\177\230\150\135(ENG)"] = "English (ENG)",
 }
-
-
--- Tab-button labels the panel-frame fitter should widen. Keys match
--- the live FontString text; values unused.
-ns.Translations.TabKeysToFit = {}
-for _, zh in ipairs({
-    "\232\175\173\233\159\179/\233\133\141\231\189\174", -- 语音/配置
-    "\229\133\182\228\187\150\232\175\173\233\159\179", -- 其他语音
-    "\229\175\188\229\133\165\229\175\188\229\135\186", -- 导入导出
-    "\230\155\180\230\150\176\230\151\165\229\191\151", -- 更新日志
-    "\229\133\179\233\151\173\231\188\150\232\190\145\230\168\161\229\188\143", -- 关闭编辑模式
-    "\229\188\128\229\144\175\231\188\150\232\190\145\230\168\161\229\188\143", -- 开启编辑模式
-}) do
-    ns.Translations.TabKeysToFit[zh] = true
-end

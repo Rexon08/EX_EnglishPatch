@@ -1,51 +1,45 @@
 ---@diagnostic disable: undefined-global
--- ExBoss.UI.DungeonExtras (v26.9.13) draws per-unit health bars for
--- encounter producers such as AltarOfFangs/TrashHealth. The bar label is
--- Trash.State's lastResolvedName — the zh trait name from
--- EXBossData/TrashMobTraits, which no data-layer patch reaches. Translate
--- at the display seam: npcID-keyed first (upstream's own TrashCDLocale,
--- then MobNames), DisplayText as the catch-all.
+-- ExBoss.UI.DungeonExtras:UpdateHealth(id, unit, name) draws per-unit
+-- health bars for encounter producers such as AltarOfFangs/TrashHealth.
+-- The bar label is Trash.State's lastResolvedName — the zh trait name from
+-- EXBossData/TrashMobTraits, which no locale store covers. Translate at
+-- the display seam: npcID-keyed first (upstream's own TrashCDLocale, then
+-- MobNames), DisplayText as the catch-all. ASCII names (already English)
+-- skip the lookup entirely; it runs on a refresh ticker per tracked unit.
 
 local _, ns = ...
 
-local function HasHighByte(s)
-    for i = 1, #s do
-        if s:byte(i) >= 128 then return true end
-    end
-    return false
-end
-
 local function UnitNPCID(unit)
+    if ns.IsSecret(unit) then return nil end
     local State = _G.ExBoss and _G.ExBoss.Trash and _G.ExBoss.Trash.State
     if type(State) ~= "table" or type(State.GetUnit) ~= "function" then return nil end
     local ok, row = pcall(State.GetUnit, unit)
-    if ok and type(row) == "table" then return tonumber(row.npcID) end
+    if not ok or not ns.CanReadTable(row) then return nil end
+    local npcID = row.npcID
+    if ns.IsSecret(npcID) then return nil end
+    return tonumber(npcID)
+end
+
+local function MobName(npcID, name)
+    local R = ns.Resolver
+    if type(R) ~= "table" or type(R.MobName) ~= "function" then return nil end
+    local ok, en = pcall(R.MobName, npcID, name)
+    if ok and not ns.IsSecret(en) and type(en) == "string" and en ~= "" and en ~= name then return en end
     return nil
 end
 
-local function TranslateName(unit, name)
-    if type(name) ~= "string" or name == "" or not HasHighByte(name) then return name end
-    local en = ns.Resolver.MobName(UnitNPCID(unit), name)
-    if en then return en end
-    local out = ns.Resolver.DisplayText(name)
-    if type(out) == "string" and out ~= "" then return out end
-    return name
+local function RewriteUpdateHealth(self, id, unit, name)
+    if not ns.IsTranslatable(name) then return false end
+    local en = MobName(UnitNPCID(unit), name) or ns.TranslateIfNeeded(name)
+    if en == nil then return false end
+    return true, self, id, unit, en
 end
 
 local function WrapUpdateHealth()
-    if ns.IsMarked("DungeonExtrasText", "UpdateHealth") then return end
     local display = _G.ExBoss and _G.ExBoss.UI and _G.ExBoss.UI.DungeonExtras
-    if type(display) ~= "table" or type(display.UpdateHealth) ~= "function" then return end
-    if display._eb_orig_UpdateHealth then return end
-
-    local original = display.UpdateHealth
-    display._eb_orig_UpdateHealth = original
-    display.UpdateHealth = function(self, id, unit, name, ...)
-        return original(self, id, unit, TranslateName(unit, name), ...)
+    if ns.WrapMethodArgs("DungeonExtrasText:UpdateHealth", display, "UpdateHealth", RewriteUpdateHealth) then
+        ns.Log("DungeonExtrasText: wrapped ExBoss.UI.DungeonExtras.UpdateHealth")
     end
-
-    ns.Mark("DungeonExtrasText", "UpdateHealth")
-    ns.Log("DungeonExtrasText: wrapped ExBoss.UI.DungeonExtras.UpdateHealth")
 end
 
 ns.OnAddonLoaded("exboss", WrapUpdateHealth)

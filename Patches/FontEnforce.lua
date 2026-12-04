@@ -1,82 +1,43 @@
 ---@diagnostic disable: undefined-global
--- Forces the Boss/Tools settings panels onto a single Latin font so that
--- translated labels stop rendering in the AR ZhongkaiGBK CJK face that
--- ExwindCore selects via LibSharedMedia on non-CJK clients.
+-- Optional cosmetic pass: render settings-panel text in the bundled Latin
+-- font instead of the CJK face ExwindCore picks on enUS clients.
 --
--- Three-step enforcement:
---   1. Replace ExwindTools.MAIN_FONT — every lazy SetFont(MAIN_FONT, ...)
---      call in the upstream panels picks up the new path on next build.
---   2. Walk the live panel frames after each Toggle/Refresh/SetTab and
---      repaint FontStrings/EditBoxes whose path captured the old value at
---      file-load time (some upstream files cache MAIN_FONT into a local).
---   3. CJK fallback pass — after step 2 (and after the text-replacement
---      hooks have substituted what they can), revert any FontString whose
---      text still contains a CJK byte back to its captured original font.
---      Untranslated raw zh therefore degrades to "ugly font" rather than
---      ".notdef boxes" on a Latin-only face.
+-- Off by default (EX_EnglishPatchDB.forceLatinFont). It used to replace
+-- ExwindTools.MAIN_FONT, but that pointer is also the fallback font of
+-- live displays — EXDB:ApplyFont uses it whenever a configured LSM font
+-- (e.g. the shipped "default" entry) does not resolve, and TargetAlert,
+-- MiniTools and the M+ frames read it directly — so the swap restyled
+-- combat text and turned Chinese there into .notdef boxes. MAIN_FONT is
+-- now never touched.
 --
--- Font path comes from ns.GetUIFont() (Core/Font.lua), which probes the
--- bundled Expressway.TTF first and falls back through LSM → STANDARD_TEXT_FONT
--- → Fonts\FRIZQT__.TTF, so this never installs a non-loadable font.
+-- What remains runs only as a visitor of the settings-scope walk in
+-- UI/TextReplacementHooks.lua and re-checks the scope itself: only
+-- FontStrings owned outright by a settings panel (no pooled frame between
+-- them and the root — a pooled lease can be re-dressed for another use),
+-- never EditBoxes, nothing in combat. Text that still contains CJK after
+-- translation keeps its original face.
+-- Even in scope this restyles after upstream has laid the page out, which
+-- is why it stays opt-in.
 
 local _, ns = ...
 
-local MAX_DEPTH = 14   -- generous; Boss panel nests ~8 deep
+local _origFont = setmetatable({}, { __mode = "k" })
 
--- Per-frame walk-generation tag so one walk doesn't revisit a frame, while
--- the next walk (tab switch, content refresh) repaints everything without
--- a separate clearing pass. Stored as a key on the live frame (FontStrings
--- have no GetUserData).
-local TAG = "_eb_fontPaintGen"
-local _paintGen = 0
--- Per-region cache of the upstream font path captured on first paint.
--- Used by the CJK fallback pass to restore the original face on regions
--- whose text could not be translated.
-local ORIG_FONT = "_eb_origFontPath"
-local ORIG_FONT_FLAGS = "_eb_origFontFlags"
+local function Enabled()
+    if not (ns.IsEnabled and ns.IsEnabled()) then return false end
+    local db = ns.GetDB and ns.GetDB()
+    return type(db) == "table" and db.forceLatinFont == true
+end
 
-local function GetTargetFont()
+local function TargetFont()
     if type(ns.GetUIFont) ~= "function" then return nil end
     local ok, path = pcall(ns.GetUIFont)
     if not ok or type(path) ~= "string" or path == "" then return nil end
     return path
 end
 
-local function PaintRegion(region, newFont)
-    if not region or type(region.GetObjectType) ~= "function" then return end
-    local ok, objType = pcall(region.GetObjectType, region)
-    if not ok then return end
-    if objType ~= "FontString" and objType ~= "EditBox" then return end
-    if type(region.GetFont) ~= "function" or type(region.SetFont) ~= "function" then return end
-
-    local okGet, path, size, flags = pcall(region.GetFont, region)
-    if not okGet or type(path) ~= "string" then return end
-
-    -- Capture the upstream font on first paint so the CJK fallback pass
-    -- has somewhere to revert to. Only set if not already cached and the
-    -- current path isn't already our enforced one (guards against the
-    -- second-pass write back to ourselves).
-    if region[ORIG_FONT] == nil and path ~= newFont then
-        region[ORIG_FONT] = path
-        region[ORIG_FONT_FLAGS] = type(flags) == "string" and flags or ""
-    end
-
-    if path == newFont then return end
-
-    -- Skip ChatFontNormal-sized values without a size — defensive against
-    -- exotic FontInstances that return nil for size.
-    size = tonumber(size) or 12
-    flags = type(flags) == "string" and flags or ""
-
-    pcall(region.SetFont, region, newFont, size, flags)
-end
-
--- A 3-byte UTF-8 lead (0xE0..0xEF) covers the CJK Unified Ideographs
--- range U+4E00..U+9FFF and the CJK punctuation block U+3000..U+303F,
--- which is what the upstream zh strings actually contain. Pure ASCII
--- (latin contributor handles, version numbers, English) returns false.
+-- A 3-byte UTF-8 lead covers CJK ideographs and CJK punctuation.
 local function HasCJKByte(s)
-    if type(s) ~= "string" or s == "" then return false end
     for i = 1, #s do
         local b = s:byte(i)
         if b >= 0xE0 and b <= 0xEF then return true end
@@ -84,206 +45,62 @@ local function HasCJKByte(s)
     return false
 end
 
-local function FallbackRegion(region)
-    if not region or type(region.GetObjectType) ~= "function" then return end
-    local ok, objType = pcall(region.GetObjectType, region)
-    -- EditBoxes too: zh storage values stay untranslated by design, and a
-    -- painted EditBox renders them as .notdef boxes (Expressway has no CJK).
-    if not ok or (objType ~= "FontString" and objType ~= "EditBox") then return end
+local function Visit(fs)
+    if not Enabled() then return end
+    local Scope = ns.UI and ns.UI.Scope
+    if type(Scope) ~= "table" or Scope.InCombat() then return end
+    if Scope.ObjectType(fs) ~= "FontString" then return end
+    if Scope.Classify(fs) ~= "settings" then return end
 
-    local origPath = region[ORIG_FONT]
-    if type(origPath) ~= "string" or origPath == "" then return end
+    local font = TargetFont()
+    if not font then return end
+    local path, size, flags = Scope.SafeMethod(fs, "GetFont")
+    if type(path) ~= "string" or Scope.IsSecret(path) then return end
+    size = tonumber(size) or 12
+    flags = type(flags) == "string" and flags or ""
 
-    -- Only the painted FontStrings need fallback; if we never touched
-    -- this region (e.g. it joined the panel after the walk) origPath is
-    -- nil and we leave it alone.
-    if type(region.GetText) ~= "function" then return end
-    local okText, text = pcall(region.GetText, region)
-    if not okText or not HasCJKByte(text) then return end
-
-    if type(region.GetFont) ~= "function" or type(region.SetFont) ~= "function" then return end
-    local okGet, currentPath, size = pcall(region.GetFont, region)
-    if not okGet then return end
-    if currentPath == origPath then return end
-
-    size = tonumber(size) or 14
-    local flags = region[ORIG_FONT_FLAGS] or ""
-    pcall(region.SetFont, region, origPath, size, flags)
-end
-
--- Named collectors so each pcall reuses one function value instead of
--- allocating a closure per frame per walk.
-local function CollectRegions(frame) return { frame:GetRegions() } end
-local function CollectChildren(frame) return { frame:GetChildren() } end
-
-local function Walk(frame, newFont, depth)
-    if not frame or depth > MAX_DEPTH then return end
-    if type(frame) ~= "table" then return end
-    if rawget(frame, TAG) == _paintGen then return end
-    rawset(frame, TAG, _paintGen)
-
-    -- FontString or EditBox themselves
-    PaintRegion(frame, newFont)
-
-    if type(frame.GetRegions) == "function" then
-        local ok, regions = pcall(CollectRegions, frame)
-        if ok and regions then
-            for i = 1, #regions do
-                PaintRegion(regions[i], newFont)
-            end
-        end
+    local text = Scope.PlainText(fs)
+    if text and HasCJKByte(text) then
+        local orig = _origFont[fs]
+        if orig and path == font then pcall(fs.SetFont, fs, orig, size, flags) end
+        return
     end
-
-    if type(frame.GetChildren) == "function" then
-        local ok, children = pcall(CollectChildren, frame)
-        if ok and children then
-            for i = 1, #children do
-                Walk(children[i], newFont, depth + 1)
-            end
-        end
+    if path ~= font then
+        _origFont[fs] = path
+        pcall(fs.SetFont, fs, font, size, flags)
     end
 end
 
-local function FallbackWalk(frame, depth)
-    if not frame or depth > MAX_DEPTH then return end
-    if type(frame) ~= "table" then return end
+-- Restores every face this pass replaced (toggle switched off). SetFont
+-- waits for combat to end: the request is remembered once and replayed on
+-- PLAYER_REGEN_ENABLED, however often it was made in combat.
+local _revertPending = false
 
-    FallbackRegion(frame)
-
-    if type(frame.GetRegions) == "function" then
-        local ok, regions = pcall(CollectRegions, frame)
-        if ok and regions then
-            for i = 1, #regions do
-                FallbackRegion(regions[i])
-            end
-        end
+local function RevertAll()
+    local Scope = ns.UI and ns.UI.Scope
+    if type(Scope) ~= "table" then return end
+    if Scope.InCombat() then
+        _revertPending = true
+        return
     end
-
-    if type(frame.GetChildren) == "function" then
-        local ok, children = pcall(CollectChildren, frame)
-        if ok and children then
-            for i = 1, #children do
-                FallbackWalk(children[i], depth + 1)
-            end
+    _revertPending = false
+    local font = TargetFont()
+    for fs, orig in pairs(_origFont) do
+        local path, size, flags = Scope.SafeMethod(fs, "GetFont")
+        -- Only undo our own write; upstream may have re-dressed it since.
+        if type(path) == "string" and not Scope.IsSecret(path) and path == font then
+            pcall(fs.SetFont, fs, orig, tonumber(size) or 12, type(flags) == "string" and flags or "")
         end
-    end
-end
-
-local function ScheduleFallback(rootFrame)
-    if type(rootFrame) ~= "table" then return end
-    -- Defer so the TextReplacementHooks C_Timer.After(0) walk runs first
-    -- and substitutes everything it can; whatever still has CJK bytes
-    -- after that pass is genuinely untranslated and falls back here.
-    if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(0.05, function()
-            ns.RunSafe("FontEnforce:Fallback", function()
-                FallbackWalk(rootFrame, 0)
-            end)
-        end)
-    else
-        ns.RunSafe("FontEnforce:Fallback", function()
-            FallbackWalk(rootFrame, 0)
-        end)
+        _origFont[fs] = nil
     end
 end
 
-local function EnforceIn(rootFrame)
-    if type(rootFrame) ~= "table" then return end
-    local newFont = GetTargetFont()
-    if not newFont then return end
-    _paintGen = _paintGen + 1
-    Walk(rootFrame, newFont, 0)
-    ScheduleFallback(rootFrame)
-end
-
-ns.Patches = ns.Patches or {}
-ns.Patches.EnforceFontIn = EnforceIn
-
--- ── ExwindTools.MAIN_FONT swap ──────────────────────────────────────────
-local function OverrideMainFont()
-    local ET = rawget(_G, "ExwindTools")
-    if type(ET) ~= "table" then return false end
-
-    local newFont = GetTargetFont()
-    if not newFont then return false end
-
-    if ET.MAIN_FONT ~= newFont then
-        ns._originalMainFont = ET.MAIN_FONT
-        ET.MAIN_FONT = newFont
-        ns.Log("FontEnforce: ExwindTools.MAIN_FONT -> " .. newFont)
-    end
-    return true
-end
-
--- ── Hook installation ───────────────────────────────────────────────────
-local function HookExwindToolsUI()
-    if ns.IsMarked("FontEnforce", "ExwindToolsUI") then return end
-    local ET = rawget(_G, "ExwindTools")
-    local UI = type(ET) == "table" and ET.UI or nil
-    if type(UI) ~= "table" then return end
-
-    -- HookMethodPost, not hooksecurefunc: these render entry points may run
-    -- inside LibAsync coroutines, and hooksecurefunc's C frame breaks yields.
-    ns.HookMethodPost("FontEnforce:EXTools:Toggle", UI, "Toggle", function(self)
-        local f = self and self.MainFrame
-        if f and type(f.IsShown) == "function" and f:IsShown() then
-            EnforceIn(f)
-        end
-    end)
-    ns.HookMethodPost("FontEnforce:EXTools:Refresh", UI, "RefreshContent", function(self)
-        local f = self and self.MainFrame
-        if f then
-            EnforceIn(f)
-        end
-    end)
-
-    ns.Mark("FontEnforce", "ExwindToolsUI")
-end
-
-local function HookExBossPanel()
-    if ns.IsMarked("FontEnforce", "EXBossPanel") then return end
-    local EB = rawget(_G, "ExBoss")
-    local Panel = type(EB) == "table" and EB.UI and EB.UI.Panel or nil
-    if type(Panel) ~= "table" then return end
-
-    local function rootFrame()
-        return Panel._frame or Panel.MainFrame or Panel.mainFrame
-    end
-
-    -- HookMethodPost, not hooksecurefunc — same yield-safety reason as above.
-    ns.HookMethodPost("FontEnforce:EXBoss:Toggle", Panel, "Toggle", function()
-        local f = rootFrame()
-        if f and type(f.IsShown) == "function" and f:IsShown() then
-            EnforceIn(f)
-        end
-    end)
-    ns.HookMethodPost("FontEnforce:EXBoss:Show", Panel, "Show", function()
-        local f = rootFrame()
-        if f then
-            EnforceIn(f)
-        end
-    end)
-    ns.HookMethodPost("FontEnforce:EXBoss:SetTab", Panel, "SetTab", function()
-        local f = rootFrame()
-        if f and type(f.IsShown) == "function" and f:IsShown() then
-            EnforceIn(f)
-        end
-    end)
-
-    ns.Mark("FontEnforce", "EXBossPanel")
-end
-
-local function Apply()
-    if not (ns.IsEnabled and ns.IsEnabled()) then return end
-    if OverrideMainFont() then
-        HookExwindToolsUI()
-        HookExBossPanel()
-    end
-end
-
--- Deps load before us, but ExwindTools.UI / ExBoss.UI.Panel methods are
--- attached during their own file load (already complete at our PEW).
-ns.OnPlayerLogin(Apply)
-ns.OnPlayerEnteringWorld(function(firstPEW)
-    if firstPEW then Apply() end
+ns.OnRegenEnabled(function()
+    if _revertPending and not Enabled() then RevertAll() end
+    _revertPending = false
 end)
+
+ns.UI = ns.UI or {}
+ns.UI.SettingsFontVisitor = Visit
+ns.UI.SettingsFontActive = Enabled
+ns.Patches.RevertSettingsFonts = RevertAll

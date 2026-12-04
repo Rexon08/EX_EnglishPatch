@@ -1,9 +1,9 @@
-## Interface: 120007, 120100
+## Interface: 120107, 120105, 120100
 ## Title: |cff00ccffEX|r English Patch
 ## Notes: EXWIND addons, in English. Live UI overlay — never writes to saved variables.
 ## Author: Rexon08
-## Version: 1.1.8
-## OptionalDeps: ExwindCore, ExwindTools, EXBossData, EXBoss, EXBOSS-EXWIND
+## Version: 1.2.0
+## OptionalDeps: ExwindCore, ExwindTools, EXBossData, EXBOSS-LocaleBase, EXBOSS-Locale, EXBoss, EXBOSS-EXWIND
 ## SavedVariables: EX_EnglishPatchDB
 ## Category-enUS: AddOns
 ## AddonCompartmentFunc: EX_EnglishPatch_OnCompartmentClick
@@ -25,44 +25,25 @@ Core\Font.lua
 Translations\Maps.lua
 Translations\Encounters.lua
 Translations\Spells.lua
-Translations\EventTypes.lua
 Translations\VoiceLabels.lua
 Translations\ExwindCoreL.lua
 Translations\ExBossL.lua
 Translations\ModuleStrings.lua
-Translations\LabelOverrides.lua
 
-# Patches (each registers ADDON_LOADED handlers; runs once per scope, marker-guarded)
+# Patches (fill-only locale merge + fail-open wraps of upstream display seams; marker-guarded)
 Patches\_Helpers.lua
 Patches\LocaleStores.lua
-Patches\ModuleLayouts.lua
-Patches\ModuleListMeta.lua
-Patches\StaticPopups.lua
-Patches\EncounterData.lua
 Patches\TrashCDData.lua
-Patches\TrashCDPreset.lua
 Patches\MobSpellsData.lua
-Patches\VoicePack.lua
 Patches\CenterAlertText.lua
 Patches\PrintText.lua
 Patches\DungeonExtrasText.lua
 Patches\BossPreviewText.lua
-Patches\BossExtrasText.lua
-Patches\TimelineRebuild.lua
 Patches\MythicDamageFormat.lua
 Patches\FontEnforce.lua
 
-# UI hooks (hooksecurefunc for C widget methods; ns.HookMethodPost for
-# upstream render methods that may yield in LibAsync coroutines)
-UI\WidthFit.lua
+# UI (scoped settings-panel text pass; ns.HookMethodPost on upstream render
+# methods, which may yield inside frame-task coroutines)
 UI\WatchSetText.lua
-UI\BossPageHooks.lua
-UI\PanelFrameHooks.lua
-UI\InterruptTrackerHooks.lua
-UI\MobSpellsHooks.lua
-UI\DropdownAdapter.lua
-UI\DropdownPoolCleanup.lua
 UI\TextReplacementHooks.lua
-UI\VoicePackPageHooks.lua
-UI\ImportExportPageHooks.lua
 UI\SettingsPanel.lua
