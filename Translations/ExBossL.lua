@@ -24,11 +24,9 @@ ns.Translations.ExBossL = {
 ns.Translations.ForceOverride = ns.Translations.ForceOverride or {}
 
 -- Boss-timeline event names (EXBossData/EncounterData.lua `eventName`).
--- Upstream shows them through Locale.TranslateBossDynamicText, an EXACT
--- ExBoss.L[key] lookup, and its enUS covers 2 of the 225 distinct names.
--- Kept out of ExBossL on purpose: ExBossL feeds Resolver.DisplayText's
--- substring pass, where short spell names would rewrite fragments of
--- longer text. Merged fill-only into the ExBoss enUS store as exact keys.
+-- Private exact matches for visible text. The shared locale store also
+-- controls how EXBoss matches and saves custom alert text. Short spell
+-- names must never replace fragments of longer phrases.
 -- English = live SpellName DB2 (12.1.7.71263, wago.tools) for the event's
 -- spellID; zh verified against the zhCN SpellName of the same ID except
 -- where noted.

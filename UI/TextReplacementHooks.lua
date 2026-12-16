@@ -171,9 +171,14 @@ end
 local _walkPending = false
 local _settleGen = 0
 
-local function RequestWalkNow()
+-- All navigation hooks that fire before the next frame share one walk
+-- and both delayed checks. Later frames supersede the older checks.
+local function RequestWalk()
+    Scope.InvalidateRoots()
     if _walkPending then return end
     _walkPending = true
+    _settleGen = _settleGen + 1
+    local gen = _settleGen
     if not After(0, function()
         _walkPending = false
         StartJob()
@@ -181,15 +186,6 @@ local function RequestWalkNow()
         _walkPending = false
         StartJob()
     end
-end
-
--- Navigation trigger: next-frame walk plus a settle tail; a newer request
--- supersedes the tail of an older one.
-local function RequestWalk()
-    Scope.InvalidateRoots()
-    _settleGen = _settleGen + 1
-    local gen = _settleGen
-    RequestWalkNow()
     for i = 1, #SETTLE_DELAYS do
         After(SETTLE_DELAYS[i], function()
             if gen == _settleGen then StartJob() end

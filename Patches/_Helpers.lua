@@ -276,9 +276,7 @@ function ns.Patches.RegisterPostInit(opts)
     end
 end
 
--- The resolver builds its sorted key index on first use; that is a
--- multi-thousand-key sort we want at login, not on the first zh string
--- that reaches a display wrapper mid-pull.
+-- Build the dictionary before the first alert needs it mid-pull.
 ns.OnPlayerEnteringWorld(function(firstPEW)
     if not firstPEW or ns.InCombat() then return end
     SafeTranslate("\228\184\128")

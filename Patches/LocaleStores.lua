@@ -6,8 +6,9 @@
 --     itself). Translations.ForceOverride = { [zhKey] = true } (optional,
 --     one table shared by both domains) names the few keys where our value
 --     from ExBossL / ExwindCoreL must replace upstream's, in whichever store
---     our table carries that key. Translations.ExBossEventNames (optional)
---     is merged fill-only (never forced) into the ExBoss enUS store.
+--     our table carries that key. Event names belong to the display
+--     resolver only. TrashCDPage saves localized drafts and BatchEditPage
+--     matches localized values, so adding aliases here can change edits.
 -- (2) Locale choice is upstream's alone. The bridge never changes either
 --     locale system's current locale or mode, on any client: EXBoss's
 --     voice engine derives the voice pack from the current locale and
@@ -79,13 +80,8 @@ local function PatchExBossLocale()
     if type(stores) ~= "table" then return end
     stores.enUS = type(stores.enUS) == "table" and stores.enUS or {}
     local filled, forced = MergeStore(stores.enUS, ns.Translations.ExBossL, ForceTable())
-    -- Boss event names: upstream's Locale.TranslateBossDynamicText
-    -- (EXBOSS-Locale/DynamicTextMap.lua) is an exact-key ExBoss.L lookup,
-    -- so filling the store makes upstream's own path emit English.
-    local events = MergeStore(stores.enUS, ns.Translations.ExBossEventNames, nil)
     ns.Mark("Locale", "EXBoss")
-    ns.Log("Locale: filled " .. filled .. " (forced " .. forced .. ") enUS entries + "
-        .. events .. " event names into ExBoss.Locale")
+    ns.Log("Locale: filled " .. filled .. " (forced " .. forced .. ") enUS entries into ExBoss.Locale")
 end
 
 ns.OnAddonLoaded("exwindcore", PatchExwindLocale)

@@ -6,12 +6,14 @@ Shows the **Exwind / EXBoss** World of Warcraft addons in English.
 
 - **Fills in the English EXBoss and Exwind don't have yet.** Where the
   addons already ship English text, their own wording is used. The
-  patch only adds what is missing — for example boss ability names on
-  the Boss page and timers, trash mob names, and leftover Chinese text
-  in the settings windows.
+  patch fills gaps in alerts, trash mob names and settings windows.
+  Countdown and center-screen alerts use EXBoss's English instructions
+  when available.
 - **Leaves your addons alone.** Timers, voice alerts, fonts and timer
-  bars work exactly as EXBoss sets them up. The patch never changes
-  your EXBoss or Exwind settings, and uninstalling it is clean.
+  bars use EXBoss's own controls. Ability translations stay separate
+  from the text EXBoss uses to save or bulk-edit custom alerts.
+  If WoW has no localized spell name, a timer can show its original
+  label.
 - **Never switches the addons' language.** EXBoss and Exwind keep the
   language they pick for your game client (or the one you chose in
   their settings), and your voice pack stays as it is. On a Chinese

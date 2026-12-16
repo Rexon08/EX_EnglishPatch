@@ -216,6 +216,8 @@ local function BuildDisplayCache()
     local minUpstream = tonumber(R.SubstringMinGlyphs.upstream) or minCurated
 
     local exact = {}     -- every key, whole-string match
+    -- CandidateKeys sorts the combined matches. Sorting individual
+    -- buckets at login would do extra work for many keys never used.
     local buckets = {}   -- lead char -> substring-eligible keys
 
     local function Add(key, value, minGlyphs)
@@ -260,8 +262,10 @@ local function BuildDisplayCache()
     -- Curated, whole-string only: spell and event names are common as
     -- fragments of longer labels.
     Merge(moduleStrings.ExactOnly, nil)
-    Merge(T.SpellNamesByZh, nil)
+    -- An encounter can deliberately label an event differently from
+    -- the spell attached to it. Match the words the player sees first.
     Merge(T.ExBossEventNames, nil)
+    Merge(T.SpellNamesByZh, nil)
 
     -- Upstream fallback: only zh keys mapped to a real English string.
     local exBossStore, exwindStore = UpstreamStores()
@@ -273,8 +277,6 @@ local function BuildDisplayCache()
             end
         end
     end
-
-    for _, bucket in pairs(buckets) do table.sort(bucket, SortKeysByLengthDesc) end
 
     if exBossStore and exwindStore then
         _storeSignature = nil

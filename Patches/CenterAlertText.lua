@@ -9,12 +9,29 @@
 -- In instances the Blizzard encounter-timeline path hands these entry
 -- points secret spell names (Countdown:Show spec.displayName,
 -- FlashTextMedium:Show text). Those must reach upstream untouched, so
--- every rewrite goes through ns.TranslateIfNeeded (secret/ASCII → no-op)
+-- every rewrite goes through ns.IsTranslatable (secret/ASCII → no-op)
 -- and the ns.WrapMethodArgs contract (fail-open, original always called).
 
 local _, ns = ...
 
 local Copy = ns.Patches.ShallowCopy
+
+-- EXBoss's full instruction takes precedence over terse picker labels.
+-- An exact hit also skips the general dictionary and its substring pass.
+local function TranslateAlert(text)
+    if not ns.IsTranslatable(text) then return nil end
+    local locale = _G.ExBoss and _G.ExBoss.Locale
+    local stores = locale and locale._stores
+    local en = stores and stores.enUS
+    if type(en) == "table" then
+        local wording = rawget(en, text)
+        if not ns.IsSecret(wording) and type(wording) == "string" and wording ~= ""
+           and wording ~= text and not ns.Resolver.HasHan(wording) then
+            return wording
+        end
+    end
+    return ns.TranslateIfNeeded(text)
+end
 
 -- FlashTextMedium:Show(payload, text, duration): an explicit `text` wins
 -- and payload is then only read for colour/animation flags (and is often
@@ -22,12 +39,12 @@ local Copy = ns.Patches.ShallowCopy
 -- read only when text is nil.
 local function RewriteShow(self, payload, text, duration)
     if type(text) ~= "nil" then
-        local t = ns.TranslateIfNeeded(text)
+        local t = TranslateAlert(text)
         if t == nil then return false end
         return true, self, payload, t, duration
     end
     if not ns.CanReadTable(payload) then return false end
-    local t = ns.TranslateIfNeeded(payload.text)
+    local t = TranslateAlert(payload.text)
     if t == nil then return false end
     local clone = Copy(payload)
     clone.text = t
@@ -38,8 +55,8 @@ end
 -- duration binding repaints the number afterwards.
 local function RewriteShowCountdown(self, payload)
     if not ns.CanReadTable(payload) then return false end
-    local label = ns.TranslateIfNeeded(payload.label)
-    local suffix = ns.TranslateIfNeeded(payload.suffix)
+    local label = TranslateAlert(payload.label)
+    local suffix = TranslateAlert(payload.suffix)
     if label == nil and suffix == nil then return false end
     local clone = Copy(payload)
     if label ~= nil then clone.label = label end
@@ -55,7 +72,7 @@ local function RewriteShowHealthEntries(self, source)
     for i = 1, #source do
         local entry = source[i]
         if ns.CanReadTable(entry) then
-            local t = ns.TranslateIfNeeded(entry.text)
+            local t = TranslateAlert(entry.text)
             if t ~= nil then
                 if not cloned then cloned = Copy(source) end
                 local copy = Copy(entry)
@@ -71,7 +88,7 @@ end
 -- Countdown:Show(spec): spec.displayName is the row label.
 local function RewriteCountdownShow(self, spec)
     if not ns.CanReadTable(spec) then return false end
-    local t = ns.TranslateIfNeeded(spec.displayName)
+    local t = TranslateAlert(spec.displayName)
     if t == nil then return false end
     local clone = Copy(spec)
     clone.displayName = t

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.1
+
+- Fixed two countdowns that could say “Switch Boss” instead of “Switch Big Add” when translating Simplified Chinese alerts.
+- Fixed a case where changing a trash spell option could also rewrite your custom alert text in English.
+- Fixed bulk text replacements matching extra alerts that shared the same English translation.
+- Reduced work at login and when opening or switching EXBoss settings pages.
+
 ## v1.2.0
 
 - Works with game patch 12.1.7 and the EXBoss, ExwindCore and ExwindTools updates released up to December 3. The patch no longer shows as "out of date".
